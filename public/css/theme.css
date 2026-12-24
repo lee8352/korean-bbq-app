@@ -426,14 +426,15 @@ a:hover { text-decoration: underline; }
 .item-media {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 10;
-  background: var(--bg-deep);
+  aspect-ratio: 1 / 1;
+  background: #DFD5C5;
   overflow: hidden;
 }
 .item-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
   display: block;
 }
 .item-media-badges {
@@ -902,8 +903,9 @@ a:hover { text-decoration: underline; }
 }
 .sheet-photo-wrap .sheet-hero-img {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
+  object-position: center;
   border-radius: 0;
   margin: 0;
   display: block;
