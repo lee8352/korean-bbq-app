@@ -1,30 +1,32 @@
-/* Korean BBQ — "Warm Hanji & Earthenware Terracotta" Design System (v12)
+/* Korean BBQ — "Retro Korean Diner & Homestyle Signage" Design System (Option C · v16)
  * Mobile-first native app shell (<1024px) + 1200px Desktop Ordering Web (>=1024px)
  */
 :root {
-  --bg: #F7F3EB;          /* Warm Hanji rice paper */
-  --bg-deep: #EFE7DA;
-  --surface: #FFFFFF;
-  --ink: #29231E;         /* Roasted charcoal brown */
-  --ink-soft: #5A4F46;
-  --muted: #8B7D70;
-  --accent: #A05A3C;      /* Earthenware terracotta (home-style clay pot) */
-  --accent-hover: #7E432A;
-  --accent-soft: #F3E5DC;
-  --taupe: #C3A795;
-  --line: #E5DDD0;
-  --line-strong: #D5C8B7;
-  --danger: #B4442F;
-  --danger-bg: #F7E5E1;
-  --success: #2E6B45;
-  --success-bg: #E3EFE6;
-  --radius: 16px;
-  --radius-sm: 10px;
-  --shadow-sm: 0 2px 10px rgba(38, 36, 33, 0.05);
-  --shadow: 0 8px 28px rgba(38, 36, 33, 0.08);
-  --shadow-lg: 0 18px 48px rgba(38, 36, 33, 0.16);
+  --bg: #FBF6EA;          /* Vintage newsprint cream */
+  --bg-deep: #F1E8D2;
+  --surface: #FFFDF7;     /* Crisp warm paper */
+  --ink: #1B2A4A;         /* Vintage navy signboard ink */
+  --ink-soft: #3B4966;
+  --muted: #68738A;
+  --accent: #C6362C;      /* Retro diner chili red */
+  --accent-hover: #9F241B;
+  --accent-soft: #FBE7E4;
+  --gold: #D99B26;        /* Mustard stripe gold */
+  --gold-soft: #FDF1D1;
+  --taupe: #1B2A4A;
+  --line: #D8CEB8;
+  --line-strong: #1B2A4A;
+  --danger: #B42318;
+  --danger-bg: #FDECEA;
+  --success: #1F5E3B;
+  --success-bg: #E2F2E8;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow-sm: 2px 2px 0 rgba(27, 42, 74, 0.9);
+  --shadow: 3px 3px 0 rgba(27, 42, 74, 0.95);
+  --shadow-lg: 0 18px 48px rgba(27, 42, 74, 0.24);
   --font-sans: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Segoe UI", Roboto, sans-serif;
-  --font-serif: "Nanum Myeongjo", "Noto Serif KR", Georgia, "Times New Roman", serif;
+  --font-serif: Georgia, "Nanum Myeongjo", "Noto Serif KR", "Times New Roman", serif;
   --tabbar-h: 64px;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -61,9 +63,9 @@ a:hover { text-decoration: underline; }
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgba(246, 242, 234, 0.95);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(251, 246, 234, 0.97);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 .topbar {
   max-width: 1200px;
@@ -122,20 +124,21 @@ a:hover { text-decoration: underline; }
 
 .topbar-right { display: flex; align-items: center; gap: 8px; }
 .status-pill {
-  border: 0;
-  font-size: 12px;
-  font-weight: 600;
+  border: 1.5px solid var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   padding: 5px 11px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--ink-soft);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
-.status-pill.is-open { background: var(--success-bg); color: var(--success); }
-.status-pill.is-closed { background: var(--danger-bg); color: var(--danger); }
+.status-pill.is-open { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+.status-pill.is-closed { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
 .hours-list {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -169,17 +172,18 @@ a:hover { text-decoration: underline; }
 
 .saekdong-bar {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  height: 3px;
+  grid-template-columns: repeat(3, 1fr);
+  height: 6px;
   width: 100%;
-  opacity: 0.85;
+  border-top: 1px solid #1B2A4A;
+  border-bottom: 1px solid #1B2A4A;
 }
-.saekdong-bar span:nth-child(1) { background: #8FA8BF; }
-.saekdong-bar span:nth-child(2) { background: #9BB39E; }
-.saekdong-bar span:nth-child(3) { background: #E3CA8B; }
-.saekdong-bar span:nth-child(4) { background: #D9A7A7; }
-.saekdong-bar span:nth-child(5) { background: #B7A9C9; }
-.saekdong-bar span:nth-child(6) { background: #E2B49A; }
+.saekdong-bar span:nth-child(1) { background: #1B2A4A; }
+.saekdong-bar span:nth-child(2) { background: #E2B13C; }
+.saekdong-bar span:nth-child(3) { background: #C6362C; }
+.saekdong-bar span:nth-child(4),
+.saekdong-bar span:nth-child(5),
+.saekdong-bar span:nth-child(6) { display: none; }
 
 /* ── PWA Install Banner (mobile only) ─────────────────────────── */
 .pwa-banner {
@@ -1605,4 +1609,308 @@ a:hover { text-decoration: underline; }
   .sheet { border-radius: 22px; max-height: 88dvh; padding: 22px 24px 24px; }
   .sheet.is-item-sheet { padding-top: 0; }
   .sheet.is-item-sheet .sheet-photo-wrap { margin: 0 -24px 16px; }
+}
+
+/* ════════════════════════════════════════════════════════════════
+ * OPTION C: RETRO KOREAN DINER & HOMESTYLE SIGNAGE OVERRIDES (v16)
+ * Vintage Cream (#FBF6EA) · Navy (#1B2A4A) · Chili Red (#C6362C) · Mustard (#E2B13C)
+ * ════════════════════════════════════════════════════════════════ */
+
+/* Hero Signage Banner & Integrated Info Dock */
+.hero-fullbleed {
+  background: #FBF6EA;
+  border-bottom: 2px solid var(--ink);
+}
+.hero-info-dock {
+  background: #FFFDF7;
+  border-top: 2px solid var(--ink);
+  padding: 10px 14px 11px;
+}
+.hero-info-sub a {
+  color: var(--ink);
+  font-weight: 700;
+}
+.store-strip-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--gold-soft);
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 6px;
+}
+.store-strip-rating .star {
+  color: var(--accent);
+}
+
+/* Coupon-Ticket Style Promo Strip */
+.promo-strip {
+  background: #FFF8E7;
+  border-top: 1.5px dashed var(--accent);
+  border-bottom: 2px solid var(--ink);
+  padding: 10px max(16px, var(--safe-r)) 12px max(16px, var(--safe-l));
+}
+.promo-strip.is-unlocked {
+  background: #EBF6EF;
+  border-top-color: var(--success);
+}
+.promo-strip-badge {
+  border-radius: 4px;
+  background: var(--accent);
+  color: #FFFDF7;
+  border: 1.5px solid var(--ink);
+  letter-spacing: 0.08em;
+}
+.promo-strip.is-unlocked .promo-strip-badge {
+  background: var(--success);
+  border-color: var(--ink);
+}
+.promo-strip-cta {
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  background: #FFFDF7;
+  color: var(--ink);
+  font-weight: 800;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.promo-strip-progress {
+  height: 3.5px;
+  background: rgba(27, 42, 74, 0.14);
+}
+.promo-strip-progress > i {
+  background: var(--accent);
+}
+
+/* Category Signage Bar & Dropdown */
+.cat-bar-sticky {
+  background: rgba(251, 246, 234, 0.98);
+  border-bottom: 2px solid var(--ink);
+}
+.cat-nav-arrow {
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 800;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.cat-nav-arrow:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.cat-dropdown-btn {
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.cat-dropdown-btn:hover,
+.cat-dropdown-btn[aria-expanded="true"] {
+  border-color: var(--accent);
+  box-shadow: 2px 2px 0 var(--accent);
+}
+.cat-dropdown-label strong {
+  font-family: var(--font-serif);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.cat-dropdown-meta {
+  color: var(--accent);
+  font-weight: 800;
+}
+.cat-dropdown-menu {
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.cat-dropdown-item.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+  border: 1.5px solid var(--accent);
+}
+
+/* Retro Menu Cards (Zero Crop 1:1 + Crisp Signage Border + Offset Press Shadow) */
+.item-card {
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.item-card:hover {
+  border-color: var(--accent);
+  box-shadow: 4px 4px 0 var(--ink);
+  transform: translate(-1px, -1px);
+}
+.item-media {
+  aspect-ratio: 1 / 1;
+  background: #EDE3CE;
+  border-bottom: 2px solid var(--ink);
+}
+.item-card h3 {
+  font-family: var(--font-serif);
+  font-weight: 800;
+  font-size: 16.5px;
+  color: var(--ink);
+}
+.item-card .ko {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 12px;
+}
+.item-card .price {
+  font-family: var(--font-sans);
+  font-weight: 900;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+/* Stamp-Style Tags */
+.tag {
+  border-radius: 4px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  background: var(--gold-soft);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  padding: 2.5px 7px;
+  backdrop-filter: none;
+}
+.tag.tag-signature {
+  background: var(--accent);
+  color: #FFFDF7;
+  border-color: var(--ink);
+}
+.spicy-pill {
+  border-radius: 4px;
+  border: 1.5px solid var(--ink);
+  background: #FFFDF7;
+  padding: 2px 6px;
+}
+
+/* Tactile Press Buttons */
+.btn,
+.btn-add {
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+}
+.btn-add {
+  background: var(--accent);
+  color: #FFFDF7;
+  padding: 7px 15px;
+}
+.btn-add:hover { background: var(--accent-hover); }
+.btn:active:not(:disabled),
+.btn-add:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.btn-primary {
+  background: var(--accent);
+  color: #FFFDF7;
+}
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+.btn-ghost {
+  background: var(--surface);
+  color: var(--ink);
+}
+.btn-dark {
+  background: var(--ink);
+  color: #FFFDF7;
+}
+
+/* Stepper */
+.qty {
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #FFFDF7;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* Cart, Orders, Utility Footer & Sheets */
+.cart-card,
+.order-card,
+.app-utility-footer,
+.hours-list,
+.info-card,
+.pwa-banner-inner,
+.qr-frame {
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.tray-fulfill-box {
+  background: var(--bg);
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+}
+.mode-toggle {
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--bg-deep);
+}
+.mode-toggle button.is-active {
+  background: var(--ink);
+  color: #FFFDF7;
+  border-radius: 5px;
+}
+.demo-footnote {
+  background: #FFFDF7;
+  border: 1.5px dashed var(--ink);
+  color: var(--ink-soft);
+}
+.sheet {
+  background: var(--bg);
+  border-top: 3px solid var(--ink);
+}
+.receipt-paper {
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+/* Bottom Tab Bar */
+.tabbar {
+  background: #FFFDF7;
+  border-top: 2px solid var(--ink);
+  box-shadow: none;
+}
+.tab {
+  color: var(--muted);
+  font-weight: 700;
+}
+.tab.is-active {
+  color: var(--accent);
+  font-weight: 800;
+}
+.tab.is-active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 24%;
+  right: 24%;
+  height: 3.5px;
+  background: var(--accent);
+  border-radius: 0 0 3px 3px;
+}
+.badge {
+  background: var(--accent);
+  border: 1.5px solid var(--ink);
+  color: #FFFDF7;
+  font-weight: 800;
+}
+
+@media (min-width: 1024px) {
+  .sheet {
+    border: 2px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
 }

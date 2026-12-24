@@ -1,10 +1,10 @@
 /* Korean BBQ service worker — network-first for app code/shell (instant PWA updates), never caches /api/*. */
-const VERSION = 'kbbq-v15';
+const VERSION = 'kbbq-v16';
 const SHELL = [
   './',
   './index.html',
-  './css/theme.css?v=15',
-  './js/app.js?v=15',
+  './css/theme.css?v=16',
+  './js/app.js?v=16',
   './js/cart.js',
   './js/checkout.js',
   './js/config.js',

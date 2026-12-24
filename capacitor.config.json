@@ -2,7 +2,7 @@
   "appId": "com.koreanbbq.app",
   "appName": "Korean BBQ",
   "webDir": "public",
-  "backgroundColor": "#F7F3EB",
+  "backgroundColor": "#FBF6EA",
   "ios": {
     "contentInset": "automatic"
   },
