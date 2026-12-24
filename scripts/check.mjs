@@ -31,12 +31,12 @@ for (const it of MENU_ITEMS) {
 console.log(`✓ menu OK (${MENU_ITEMS.length} items, ${imageCount} linked images)`);
 
 const { resolveCatalogItem } = await import('../functions/api/_menu-catalog.js');
-const r1 = resolveCatalogItem({ key: 'p04-beef-bulgogi', name: 'x', cents: 1 });
-assert(r1.entry && r1.entry.cents === 2900, 'server must ignore client price');
-assert(resolveCatalogItem({ key: 'p03-soon-tofu__Spicy' }).entry.cents === 1900, 'choice pricing');
-assert(resolveCatalogItem({ key: 'p06-bibimbap__Beef Bulgogi' }).entry.cents === 1800, 'option pricing');
-assert(resolveCatalogItem({ key: 'p06-bibimbap' }).error, 'required priced option enforced');
-assert(resolveCatalogItem({ key: 'p03-soon-tofu__Nuclear' }).error, 'invalid choice rejected');
+const r1 = resolveCatalogItem({ key: 'bbq-bulgogi', name: 'x', cents: 1 });
+assert(r1.entry && r1.entry.cents === 1695, 'server must ignore client price');
+assert(resolveCatalogItem({ key: 'soup-soon-tofu__Seafood · Spicy (4–5)' }).entry.cents === 1350, 'choice pricing');
+assert(resolveCatalogItem({ key: 'soup-gamja-jeongol__For 2 Orders' }).entry.cents === 3790, 'option pricing');
+assert(resolveCatalogItem({ key: 'soup-gamja-jeongol' }).error, 'required priced option enforced');
+assert(resolveCatalogItem({ key: 'soup-soon-tofu__Nuclear' }).error, 'invalid choice rejected');
 assert(resolveCatalogItem({ key: 'nope' }).error, 'unknown item rejected');
 console.log('✓ server pricing OK');
 

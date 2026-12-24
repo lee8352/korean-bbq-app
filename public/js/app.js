@@ -813,7 +813,7 @@ function viewMenu() {
       </div>
     </footer>
 
-    <div class="demo-footnote">Demo Preview — Full menu synced upon launch</div>`;
+    <div class="demo-footnote">* Consuming raw or undercooked meats, poultry, seafood, shellfish, or eggs may increase your risk of foodborne illness. Prices are subject to change without notice.</div>`;
 }
 
 function viewCart() {

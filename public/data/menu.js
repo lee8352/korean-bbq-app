@@ -1,23 +1,17 @@
 /**
- * Korean BBQ — Menu catalog (single source of truth)
- * - In-store menu prices (cents)
- * - `review`: { author, badge, rating, text } (editable per dish)
- * - `included`: dish & banchan summary text
- * - `pins`: [{ label, x, y }] Chef JK-style floating photo callout coordinates (%)
+ * Korean BBQ (1170 Woodruff Rd, Greenville, SC 29607) — Menu catalog (single source of truth)
+ * - Exact prices in cents from the attached in-store menu boards
+ * - High-resolution studio photos linked only where they match the dish (no blurry low-res crops)
+ * - `pins`: [{ label, x, y }] floating photo callout coordinates (%)
  */
 
 export const MENU_CATEGORIES = [
-  { id: 'P04', name: 'Korean BBQ', nameKo: '한식 BBQ (대표)' },
-  { id: 'P01', name: 'Appetizer', nameKo: '애피타이저' },
-  { id: 'P02', name: 'Dinner Entree', nameKo: '디너 메인' },
-  { id: 'P03', name: 'Dinner Stew', nameKo: '디너 찌개·탕' },
-  { id: 'P06', name: 'Lunch Special', nameKo: '런치 스페셜' },
-  { id: 'P07', name: 'Lunch Stew', nameKo: '런치 찌개' },
-  { id: 'P09', name: 'Drinks', nameKo: '음료' }
-  // 데모 이후 정식 오픈 시 활성화:
-  // { id: 'P05', name: 'Chef Special Hot Pot', nameKo: '셰프 스페셜 전골' },
-  // { id: 'P08', name: 'Catering', nameKo: '케이터링' },
-  // { id: 'P10', name: 'Dessert', nameKo: '디저트' }
+  { id: 'BBQ', name: 'Korean BBQ', nameKo: '한식 BBQ' },
+  { id: 'SOUP', name: 'Soups, Stews & Fish', nameKo: '찌개 · 탕 · 생선' },
+  { id: 'CLASSIC', name: 'Rice, Noodles & Pancakes', nameKo: '밥 · 전 · 일품' },
+  { id: 'LUNCH', name: 'Lunch Box Specials', nameKo: '런치박스 · 화–금 11–2:30' },
+  { id: 'SIDE', name: 'Side Dishes', nameKo: '사이드' },
+  { id: 'DRINK', name: 'Beverages', nameKo: '음료 · 주류' }
 ];
 
 const BBQ_BANCHAN = [
@@ -36,596 +30,684 @@ const STEW_BANCHAN = [
   'Kimchi',
   'Seaweed Salad',
   'Cucumber Salad',
-  '5 House Banchan'
+  'House Banchan'
 ];
 
-const ENTREE_BANCHAN = ['3 House Banchan'];
-
 const bbqTrayPins = (mainLabel) => [
-  { label: 'Free Banchan', x: 50, y: 24 },
+  { label: 'House Banchan', x: 50, y: 24 },
   { label: 'House Soup', x: 81, y: 34 },
   { label: 'Steamed Rice', x: 20, y: 76 },
   { label: mainLabel, x: 58, y: 76 }
 ];
 
 const stewTrayPins = (mainLabel) => [
-  { label: '5 Free Banchan', x: 28, y: 48 },
+  { label: 'House Banchan', x: 28, y: 48 },
   { label: 'Steamed Rice', x: 80, y: 28 },
   { label: mainLabel, x: 68, y: 70 }
 ];
 
 export const MENU_ITEMS = [
-  // ── P04 Marinated Grilled Korean BBQ (Signature) ────────────────
+  // ── BBQ: Korean BBQ ──────────────────────────────────────────────
   {
-    id: 'p04-la-galbi',
-    category: 'P04',
-    name: 'LA Galbi (Beef Short Rib)',
-    nameKo: 'LA 갈비',
-    description: 'Served on a hot plate with white rice & 4 banchan sides. Tender marinated beef short ribs grilled to perfection.',
-    cents: 3700,
+    id: 'bbq-galbi',
+    category: 'BBQ',
+    name: 'Galbi',
+    nameKo: '갈비',
+    description: 'Grilled prime beef short ribs marinated in Korean sauce.',
+    cents: 2595,
     image: '/assets/menu/la-galbi.webp',
     tags: ['signature', 'popular'],
     spicy: 0,
-    included: ['LA Beef Short Ribs', ...BBQ_BANCHAN],
-    pins: bbqTrayPins('LA Galbi Short Ribs'),
-    review: {
-      author: 'Rob Rickey',
-      badge: 'Google Local Guide · 144 reviews',
-      rating: 5,
-      text: 'Great authentic Korean with some real comfort food favs on the menu. Large dinner portions means we left stuffed with leftovers for lunch the next day! Food arrived piping hot.'
-    }
+    included: ['Prime Beef Short Ribs', ...BBQ_BANCHAN],
+    pins: bbqTrayPins('Galbi Short Ribs')
   },
   {
-    id: 'p04-beef-bulgogi',
-    category: 'P04',
-    name: 'Beef Bulgogi',
-    nameKo: '소불고기',
-    description: 'Served on a hot plate with white rice & 4 banchan sides. Marinated in savory sweet soy, garlic, apple, and sesame oil sauce.',
-    cents: 2900,
+    id: 'bbq-bulgogi',
+    category: 'BBQ',
+    name: 'Bulgogi',
+    nameKo: '불고기',
+    description: 'Tender boneless prime beef marinated in Korean sauce.',
+    cents: 1695,
     image: '/assets/menu/beef-bulgogi.webp',
-    tags: ['signature', 'popular'],
+    tags: ['popular'],
     spicy: 0,
-    included: ['Beef Bulgogi', ...BBQ_BANCHAN],
-    pins: bbqTrayPins('Beef Bulgogi'),
-    review: {
-      author: 'Jacob Pierzynski',
-      badge: 'Google Local Guide · 18 reviews',
-      rating: 5,
-      text: 'One of the best Korean restaurants I’ve been to. Love the flavors and all the different fermented sides that come with the dishes. Portions are very good, almost always take some home.'
-    }
+    included: ['Marinated Prime Beef', ...BBQ_BANCHAN],
+    pins: bbqTrayPins('Beef Bulgogi')
   },
   {
-    id: 'p04-spicy-pork',
-    category: 'P04',
-    name: 'Spicy Pork',
-    nameKo: '제육볶음',
-    description: 'Served on a hot plate with white rice & 4 banchan sides. Tender spicy marinated pork grilled to order.',
-    cents: 2700,
+    id: 'bbq-maewoon-bulgogi',
+    category: 'BBQ',
+    name: 'Maewoon Bulgogi',
+    nameKo: '매운불고기',
+    description: 'Tender boneless prime beef marinated in spicy Korean sauce.',
+    cents: 1695,
+    tags: ['popular'],
+    spicy: 2,
+    included: ['Spicy Marinated Prime Beef', ...BBQ_BANCHAN]
+  },
+  {
+    id: 'bbq-dweji-bulgogi',
+    category: 'BBQ',
+    name: 'Dweji Bulgogi',
+    nameKo: '돼지불고기',
+    description: 'Pork marinated in spicy Korean sauce.',
+    cents: 1595,
     image: '/assets/menu/spicy-pork.webp',
     tags: ['popular'],
     spicy: 2,
-    included: ['Spicy Gochujang Pork', ...BBQ_BANCHAN],
-    pins: bbqTrayPins('Spicy Pork'),
-    review: {
-      author: 'Johnny Lee',
-      badge: 'Google Review',
-      rating: 5,
-      text: 'Gotta give it to the people in the kitchen, Korean dishes were fabulous. Didn’t have to wait long for food to arrive boiling and skillet hot. If you have read this far, come eat here.'
-    }
+    included: ['Spicy Marinated Pork', ...BBQ_BANCHAN],
+    pins: bbqTrayPins('Dweji Bulgogi')
   },
   {
-    id: 'p04-pork-belly',
-    category: 'P04',
-    name: 'Pork Belly (Unmarinated)',
-    nameKo: '생삼겹살',
-    description: 'Served on a hot plate with white rice & 4 banchan sides. Unmarinated pork belly grilled crisp and juicy.',
-    cents: 2700,
-    tags: ['signature'],
-    spicy: 0,
-    included: ['Grilled Pork Belly', ...BBQ_BANCHAN]
-  },
-  {
-    id: 'p04-chicken-bulgogi',
-    category: 'P04',
+    id: 'bbq-chicken-bulgogi',
+    category: 'BBQ',
     name: 'Chicken Bulgogi',
     nameKo: '닭불고기',
-    description: 'Served on a hot plate with white rice & 4 banchan sides. Marinated grilled chicken with choice of spicy or non-spicy.',
-    cents: 2600,
+    description: 'Chicken marinated in spicy Korean sauce.',
+    cents: 1595,
     image: '/assets/menu/chicken-bulgogi.webp',
-    tags: [],
+    tags: ['popular'],
     spicy: 1,
-    choices: ['Non-Spicy', 'Spicy'],
-    included: ['Grilled Chicken Bulgogi', 'Onions & Scallions', 'White Rice & 4 Banchan'],
+    included: ['Spicy Marinated Chicken', 'Onions & Scallions', 'House Banchan'],
     pins: [
       { label: 'Wok-Seared Veggies', x: 50, y: 28 },
       { label: 'Chicken Bulgogi', x: 50, y: 58 }
     ]
   },
-
-  // ── P01 Appetizer ───────────────────────────────────────────────
   {
-    id: 'p01-corn-cheese',
-    category: 'P01',
-    name: 'Corn Cheese',
-    nameKo: '콘치즈',
-    description: 'Sweet corn baked bubbling hot with melted mozzarella cheese in a cast iron skillet.',
-    cents: 700,
-    image: '/assets/menu/corn-cheese.webp',
-    tags: ['popular'],
-    spicy: 0,
-    included: ['Sweet Corn', 'Melted Mozzarella', 'Cast-Iron Skillet'],
-    pins: [
-      { label: 'Sweet Corn & Mozzarella', x: 50, y: 48 },
-      { label: 'Hot Cast-Iron Skillet', x: 50, y: 78 }
-    ]
-  },
-  {
-    id: 'p01-steamed-egg',
-    category: 'P01',
-    name: 'Steamed Egg in Hot Pot',
-    nameKo: '계란찜',
-    description: 'Fluffy, savory Korean steamed egg served piping hot in a traditional earthenware bowl.',
-    cents: 500,
-    image: '/assets/menu/steamed-egg.webp',
-    tags: [],
-    spicy: 0,
-    included: ['Fluffy Steamed Egg', 'Fresh Scallions', 'Hot Earthenware Bowl'],
-    pins: [
-      { label: 'Fresh Scallions', x: 50, y: 34 },
-      { label: 'Fluffy Steamed Egg', x: 50, y: 62 }
-    ],
-    review: {
-      author: 'Katelyn Vereen',
-      badge: 'Google Local Guide · 34 reviews',
-      rating: 5,
-      text: 'Some of the best Korean food outside of Korea and LA. Steamed egg creamy and fluffy. All the banchan had that halmoni mat that’s hard to find. 10/10 service, food, and atmosphere.'
-    }
-  },
-  {
-    id: 'p01-mandoo',
-    category: 'P01',
-    name: 'Mandoo (6pc)',
-    nameKo: '군만두 (6조각)',
-    description: 'Six crispy pan-fried Korean dumplings served with house soy dipping sauce.',
-    cents: 800,
-    image: '/assets/menu/mandoo.webp',
-    tags: ['popular'],
-    spicy: 0,
-    included: ['6pc Pan-Fried Dumplings', 'House Soy Dipping Sauce'],
-    pins: [
-      { label: 'Pan-Fried Mandoo', x: 37, y: 52 },
-      { label: 'House Soy Dip', x: 75, y: 52 }
-    ]
-  },
-  {
-    id: 'p01-shrimp-shumai',
-    category: 'P01',
-    name: 'Fried Shrimp Shumai (6pc)',
-    nameKo: '새우 슈마이 (6조각)',
-    description: 'Six golden fried shrimp dumplings served crisp with savory dipping sauce.',
-    cents: 700,
-    image: '/assets/menu/shrimp-shumai.webp',
-    tags: [],
-    spicy: 0,
-    included: ['6pc Golden Shrimp Shumai', 'House Dipping Sauce'],
-    pins: [
-      { label: 'Fried Shrimp Shumai', x: 39, y: 52 },
-      { label: 'Savory Dip', x: 78, y: 52 }
-    ]
-  },
-  {
-    id: 'p01-tteokbokki',
-    category: 'P01',
-    name: 'Tteokbokki',
-    nameKo: '떡볶이',
-    description: 'Chewy Korean rice cakes with fish cake, onion, and wood ear mushroom.',
-    cents: 1300,
-    image: '/assets/menu/tteokbokki.webp',
-    tags: ['popular'],
-    spicy: 2,
-    options: [
-      { label: 'Spicy Rice Cake', cents: 1300 },
-      { label: 'Cream Rice Cake', cents: 1400 }
-    ],
-    included: ['Chewy Rice Cakes', 'Fish Cake', 'Wood Ear Mushroom', 'House Sauce'],
-    pins: [
-      { label: 'Rice Cakes & Fish Cake', x: 50, y: 50 },
-      { label: 'Sweet-Spicy Glaze', x: 50, y: 74 }
-    ]
-  },
-  {
-    id: 'p01-pancake',
-    category: 'P01',
-    name: 'Korean Pancake (Pajeon)',
-    nameKo: '해물파전 · 김치전',
-    description: 'Crispy savory Korean pancake with fresh squid, shrimp, and green onion.',
-    cents: 1500,
-    tags: ['popular'],
-    spicy: 0,
-    options: [
-      { label: 'Seafood', cents: 1500 },
-      { label: 'Seafood & Kimchi', cents: 1600 }
-    ],
-    included: ['Crispy Korean Pancake', 'Squid, Shrimp & Scallions', 'Sweet Soy Dip'],
-    review: {
-      author: 'Johnny Lee',
-      badge: 'Google Review',
-      rating: 5,
-      text: 'You gotta get the seafood pancake and dip it into the sweet soy sauce base sauce. Korean dishes were fabulous!'
-    }
-  },
-  {
-    id: 'p01-chicken-wings',
-    category: 'P01',
-    name: 'Chicken Wings (6pc)',
-    nameKo: '치킨 윙 (6조각)',
-    description: 'Crispy Korean chicken wings glazed in your choice of sauce.',
-    cents: 1200,
-    tags: ['popular'],
-    spicy: 1,
-    choices: ['Soy Garlic', 'Sweet & Spicy'],
-    included: ['6pc Crispy Wings', 'Soy Garlic or Sweet & Spicy Glaze']
-  },
-
-  // ── P02 Dinner Entree ───────────────────────────────────────────
-  {
-    id: 'p02-japchae',
-    category: 'P02',
-    name: 'Japchae',
-    nameKo: '잡채',
-    description: 'Wok-fried glass noodles with cabbage, red bell pepper, onion, scallions, and beef bulgogi. Served with 3 banchan sides.',
-    cents: 1800,
-    image: '/assets/menu/japchae.webp',
-    tags: ['popular'],
-    spicy: 0,
-    included: ['Sweet Potato Glass Noodles', 'Beef Bulgogi', 'Bell Peppers & Mushroom', ...ENTREE_BANCHAN],
-    pins: [
-      { label: 'Glass Noodles & Beef', x: 50, y: 38 },
-      { label: 'Peppers, Scallions & Mushroom', x: 50, y: 68 }
-    ],
-    review: {
-      author: 'Katelyn Vereen',
-      badge: 'Google Local Guide · 34 reviews',
-      rating: 5,
-      text: 'Japchae super beefy with stretchy, chewy noodles. Easily beats most places in ATL. 10/10 service, food, and atmosphere.'
-    }
-  },
-  {
-    id: 'p02-chicken-katsu',
-    category: 'P02',
-    name: 'Chicken Katsu',
-    nameKo: '치킨까스',
-    description: 'Breaded and fried chicken cutlet with chef special sauce, salad, white rice, pickled radish, and Korean mashed potato.',
-    cents: 2000,
-    image: '/assets/menu/chicken-katsu.webp',
-    tags: ['popular'],
-    spicy: 0,
-    included: ['Crispy Chicken Cutlet', 'Katsu Sauce', 'White Rice', 'Salad & Mashed Potato', 'Pickled Radish'],
-    pins: [
-      { label: 'Steamed Rice', x: 38, y: 28 },
-      { label: 'Salad & Sides', x: 70, y: 54 },
-      { label: 'Crispy Chicken Katsu', x: 40, y: 72 }
-    ]
-  },
-  {
-    id: 'p02-sweet-sour-chicken',
-    category: 'P02',
-    name: 'Sweet & Sour Chicken',
-    nameKo: '탕수치킨',
-    description: 'Crispy fried chicken tossed with bell peppers, onions, and pineapple in tangy house sweet & sour glaze. Served with 3 banchan sides.',
-    cents: 2000,
-    image: '/assets/menu/sweet-sour-chicken.webp',
-    tags: [],
-    spicy: 0,
-    included: ['Crispy Fried Chicken', 'Pineapple, Onions & Peppers', 'Tangy Sweet & Sour Glaze', ...ENTREE_BANCHAN],
-    pins: [
-      { label: 'Pineapple & Peppers', x: 56, y: 32 },
-      { label: 'Crispy Chicken & Glaze', x: 48, y: 60 }
-    ]
-  },
-  {
-    id: 'p02-wok-fried-udon',
-    category: 'P02',
-    name: 'Wok Fried Udon Noodle',
-    nameKo: '볶음 우동',
-    description: 'Thick udon noodles with cabbage, scallions, onions, and bell peppers. Served with 3 banchan sides.',
-    cents: 1800,
-    image: '/assets/menu/wok-fried-udon.webp',
+    id: 'bbq-shrimp-bulgogi',
+    category: 'BBQ',
+    name: 'Shrimp Bulgogi',
+    nameKo: '새우불고기',
+    description: 'Shrimp marinated in spicy Korean sauce.',
+    cents: 1845,
     tags: [],
     spicy: 1,
-    choices: ['Beef Bulgogi', 'Spicy Pork', 'Chicken', 'Veggie'],
-    included: ['Thick Udon Noodles', 'Choice of Protein / Veggie', 'Wok-Seared Vegetables', ...ENTREE_BANCHAN],
-    pins: [
-      { label: 'Thick Udon Noodles', x: 44, y: 42 },
-      { label: 'Choice of Protein', x: 64, y: 66 }
-    ]
-  },
-
-  // ── P03 Dinner Stew ─────────────────────────────────────────────
-  {
-    id: 'p03-spicy-beef-soup',
-    category: 'P03',
-    name: 'Spicy Beef Soup',
-    nameKo: '버섯육개장',
-    description: 'Rich spicy shredded beef soup with mushrooms, scallions, and glass noodles. Served with white rice & 5 banchan sides.',
-    cents: 1900,
-    image: '/assets/menu/spicy-beef-soup.webp',
-    tags: ['popular'],
-    spicy: 2,
-    included: ['Spicy Shredded Beef Soup', 'Mushrooms & Glass Noodles', ...STEW_BANCHAN],
-    pins: stewTrayPins('Spicy Beef Soup')
+    included: ['Spicy Marinated Shrimp', ...BBQ_BANCHAN]
   },
   {
-    id: 'p03-kimchi-jjigae',
-    category: 'P03',
-    name: 'Kimchi Jjigae',
-    nameKo: '김치찌개',
-    description: 'Spicy kimchi stew with pork and tofu. Served with white rice & 5 banchan sides.',
-    cents: 1900,
-    image: '/assets/menu/kimchi-jjigae.webp',
-    tags: ['popular'],
-    spicy: 2,
-    included: ['Aged Kimchi & Pork Stew', 'Silky Tofu', ...STEW_BANCHAN],
-    pins: stewTrayPins('Kimchi & Pork Stew'),
-    review: {
-      author: 'Jacob Pierzynski',
-      badge: 'Google Local Guide · 18 reviews',
-      rating: 5,
-      text: 'This place is so good! Love the flavors and all the different fermented sides that come with the dishes.'
-    }
-  },
-  {
-    id: 'p03-soon-tofu',
-    category: 'P03',
-    name: 'Soon Tofu',
-    nameKo: '순두부찌개',
-    description: 'Vegetable soft tofu stew with egg. Served with white rice & 5 banchan sides.',
-    cents: 1900,
-    image: '/assets/menu/soon-tofu.webp',
-    tags: ['popular'],
-    spicy: 2,
-    choices: ['Mild', 'Medium', 'Spicy'],
-    included: ['Silky Soft Tofu Stew', 'Egg & Vegetables', ...STEW_BANCHAN],
-    pins: stewTrayPins('Soft Tofu Stew')
-  },
-  {
-    id: 'p03-ox-bone-soup',
-    category: 'P03',
-    name: 'Ox Bone Soup',
-    nameKo: '설렁탕',
-    description: 'Traditional Korean beef bone soup with glass noodles and scallions in rich milky broth. Served with white rice & 5 banchan sides.',
-    cents: 1900,
-    image: '/assets/menu/ox-bone-soup.webp',
+    id: 'bbq-shrimp-teriyaki',
+    category: 'BBQ',
+    name: 'Shrimp Teriyaki',
+    nameKo: '새우테리야키',
+    description: 'Shrimp marinated in teriyaki sauce.',
+    cents: 1845,
     tags: [],
     spicy: 0,
-    included: ['Milky Ox Bone Broth', 'Tender Beef & Glass Noodles', 'Fresh Scallions', ...STEW_BANCHAN],
-    pins: [
-      { label: 'Fresh Scallions', x: 50, y: 32 },
-      { label: 'Rich Ox Bone Broth', x: 50, y: 60 }
-    ],
-    review: {
-      author: 'Katelyn Vereen',
-      badge: 'Google Local Guide · 34 reviews',
-      rating: 5,
-      text: 'Seolleongtang broth was rich and not oily. All the banchan had that halmoni mat that’s hard to find. Seasoned well, but not excessive.'
-    }
+    included: ['Teriyaki Shrimp', ...BBQ_BANCHAN]
   },
   {
-    id: 'p03-cabbage-kukbap',
-    category: 'P03',
-    name: 'Cabbage Kukbap',
-    nameKo: '배추국밥',
-    description: 'Hearty Korean beef and napa cabbage soup simmered in savory broth. Served with white rice & 5 banchan sides.',
-    cents: 1900,
+    id: 'bbq-chicken-teriyaki',
+    category: 'BBQ',
+    name: 'Chicken Teriyaki',
+    nameKo: '치킨테리야키',
+    description: 'Chicken grilled in teriyaki sauce.',
+    cents: 1650,
+    tags: [],
+    spicy: 0,
+    included: ['Grilled Teriyaki Chicken', ...BBQ_BANCHAN]
+  },
+  {
+    id: 'bbq-chicken',
+    category: 'BBQ',
+    name: 'BBQ Chicken',
+    nameKo: '바베큐치킨',
+    description: 'Grilled BBQ chicken marinated in Korean sauce.',
+    cents: 1650,
+    tags: [],
+    spicy: 0,
+    included: ['Korean BBQ Chicken', ...BBQ_BANCHAN]
+  },
+
+  // ── SOUP: Soups, Stews & Fish ────────────────────────────────────
+  {
+    id: 'soup-galbi-tang',
+    category: 'SOUP',
+    name: 'Galbi Tang',
+    nameKo: '갈비탕',
+    description: 'Prime beef short rib soup.',
+    cents: 1650,
+    tags: [],
+    spicy: 0,
+    included: ['Prime Beef Short Rib Soup', ...STEW_BANCHAN]
+  },
+  {
+    id: 'soup-ugeogi-galbi-tang',
+    category: 'SOUP',
+    name: 'Ugeogi Galbi Tang',
+    nameKo: '우거지갈비탕',
+    description: 'Prime beef short rib soup with cabbage.',
+    cents: 1650,
     image: '/assets/menu/cabbage-kukbap.webp',
     tags: [],
-    spicy: 1,
-    included: ['Beef & Napa Cabbage Soup', 'Savory Broth', ...STEW_BANCHAN],
+    spicy: 0,
+    included: ['Beef Short Rib & Cabbage Soup', 'Savory Broth', ...STEW_BANCHAN],
     pins: [
-      { label: 'Napa Cabbage & Beef', x: 50, y: 36 },
+      { label: 'Napa Cabbage & Short Rib', x: 50, y: 36 },
       { label: 'Savory Simmered Broth', x: 50, y: 64 }
     ]
   },
   {
-    id: 'p03-dwenjang-jjigae',
-    category: 'P03',
-    name: 'Dwenjang Jjigae',
-    nameKo: '된장찌개',
-    description: 'Korean bean paste stew with zucchini, potato, onion, dry anchovy, and shrimp powder. Served with white rice & 5 banchan sides.',
-    cents: 1900,
+    id: 'soup-yukgejang',
+    category: 'SOUP',
+    name: 'Yukgejang',
+    nameKo: '육개장',
+    description: 'Spicy soup with shredded beef and vegetables.',
+    cents: 1550,
+    image: '/assets/menu/spicy-beef-soup.webp',
+    tags: ['popular'],
+    spicy: 2,
+    included: ['Spicy Shredded Beef Soup', 'Vegetables', ...STEW_BANCHAN],
+    pins: stewTrayPins('Yukgejang')
+  },
+  {
+    id: 'soup-gamja-tang',
+    category: 'SOUP',
+    name: 'Gamja Tang',
+    nameKo: '감자탕',
+    description: 'Pork rib soup with potatoes and vegetables.',
+    cents: 1595,
+    tags: [],
+    spicy: 1,
+    included: ['Pork Rib Soup', 'Potatoes & Vegetables', ...STEW_BANCHAN]
+  },
+  {
+    id: 'soup-gamja-jeongol',
+    category: 'SOUP',
+    name: 'Gamja Jeongol (Min. 2 Orders)',
+    nameKo: '감자전골',
+    description: 'Potato stew with pork ribs and vegetables. $18.95 per order (minimum of 2 orders).',
+    cents: 3790,
+    tags: [],
+    spicy: 1,
+    options: [
+      { label: 'For 2 Orders', cents: 3790 },
+      { label: 'For 3 Orders', cents: 5685 },
+      { label: 'For 4 Orders', cents: 7580 }
+    ],
+    included: ['Pork Ribs Hot Pot', 'Potatoes & Vegetables', 'Shared Table Pot']
+  },
+  {
+    id: 'soup-godeungeo-gui',
+    category: 'SOUP',
+    name: 'Godeungeo Gui',
+    nameKo: '고등어구이',
+    description: 'Grilled mackerel. Please allow extra preparation time.',
+    cents: 1650,
     tags: [],
     spicy: 0,
-    included: ['Soybean Paste Stew', 'Zucchini, Potato & Tofu', ...STEW_BANCHAN]
+    included: ['Grilled Mackerel', ...STEW_BANCHAN]
+  },
+  {
+    id: 'soup-godeungeo-jorim',
+    category: 'SOUP',
+    name: 'Godeungeo Jorim',
+    nameKo: '고등어조림',
+    description: 'Mackerel simmered in spicy sauce with vegetables. Please allow extra preparation time.',
+    cents: 1895,
+    tags: ['popular'],
+    spicy: 2,
+    included: ['Braised Spicy Mackerel', 'Radish & Vegetables', ...STEW_BANCHAN]
+  },
+  {
+    id: 'soup-soon-tofu',
+    category: 'SOUP',
+    name: 'Soon Tofu',
+    nameKo: '순두부찌개',
+    description: 'Silken tofu soup with seafood or pork (spicy level 1–5 — note exact level in Kitchen Note).',
+    cents: 1350,
+    image: '/assets/menu/soon-tofu.webp',
+    tags: ['popular'],
+    spicy: 2,
+    choices: [
+      'Seafood · Mild (1–2)',
+      'Seafood · Medium (3)',
+      'Seafood · Spicy (4–5)',
+      'Pork · Mild (1–2)',
+      'Pork · Medium (3)',
+      'Pork · Spicy (4–5)'
+    ],
+    included: ['Silken Soft Tofu Stew', 'Seafood or Pork', ...STEW_BANCHAN],
+    pins: stewTrayPins('Soon Tofu')
+  },
+  {
+    id: 'soup-kimchee-jjige',
+    category: 'SOUP',
+    name: 'Kimchee Jjige',
+    nameKo: '김치찌개',
+    description: 'Kimchee and sliced pork soup.',
+    cents: 1295,
+    image: '/assets/menu/kimchi-jjigae.webp',
+    tags: [],
+    spicy: 2,
+    included: ['Kimchee & Sliced Pork Stew', 'Tofu', ...STEW_BANCHAN],
+    pins: stewTrayPins('Kimchee Jjige')
+  },
+  {
+    id: 'soup-dwenjang-jjige',
+    category: 'SOUP',
+    name: 'Dwenjang Jjige',
+    nameKo: '된장찌개',
+    description: 'Soybean paste soup.',
+    cents: 1295,
+    tags: ['popular'],
+    spicy: 0,
+    included: ['Soybean Paste Stew', 'Tofu & Vegetables', ...STEW_BANCHAN]
+  },
+  {
+    id: 'soup-ddukmandooguk',
+    category: 'SOUP',
+    name: 'Ddukmandooguk',
+    nameKo: '떡만두국',
+    description: 'Rice cake and dumpling soup in beef broth.',
+    cents: 1395,
+    tags: [],
+    spicy: 0,
+    included: ['Rice Cakes & Dumplings', 'Rich Beef Broth', ...STEW_BANCHAN]
   },
 
-  // ── P06 Lunch Special ───────────────────────────────────────────
+  // ── CLASSIC: Rice, Noodles & Pancakes ────────────────────────────
   {
-    id: 'p06-bibimbap',
-    category: 'P06',
-    name: 'Bibimbap',
-    nameKo: '비빔밥',
-    description: 'Hot stone or cold bowl with carrots, radishes, bean sprouts, zucchini, egg, spinach, and mushroom. Served with 3 banchan sides.',
-    cents: 1600,
+    id: 'classic-dolsot-bibimbab',
+    category: 'CLASSIC',
+    name: 'Dolsot Bibimbab*',
+    nameKo: '돌솥비빔밥',
+    description: 'Shredded beef, vegetables and fried egg on rice with spicy sauce in hot stoneware.',
+    cents: 1350,
     image: '/assets/menu/bibimbap.webp',
     tags: ['popular'],
     spicy: 1,
-    options: [
-      { label: 'Vegetable', cents: 1600 },
-      { label: 'Spicy Pork', cents: 1700 },
-      { label: 'Chicken Bulgogi', cents: 1700 },
-      { label: 'Beef Bulgogi', cents: 1800 }
-    ],
-    included: ['Hot Stone Rice Bowl', 'Sunny-Side Up Egg', '6 Seasoned Vegetables', 'Choice of Protein', ...ENTREE_BANCHAN],
+    included: ['Hot Stoneware Bowl', 'Shredded Beef & Veggies', 'Fried Egg', 'Spicy Sauce'],
     pins: [
       { label: 'Seasoned Veggies', x: 54, y: 24 },
-      { label: 'Choice of Protein', x: 26, y: 48 },
-      { label: 'Sunny-Side Up Egg', x: 54, y: 50 },
+      { label: 'Shredded Beef', x: 26, y: 48 },
+      { label: 'Fried Egg', x: 54, y: 50 },
       { label: 'Hot Stone Bowl', x: 50, y: 78 }
     ]
   },
   {
-    id: 'p06-lunch-box',
-    category: 'P06',
-    name: 'Korean BBQ Lunch Box',
-    nameKo: '코리안 BBQ 런치박스',
-    description: '11:00 AM–2:30 PM (Except Sunday & Holidays). Miso soup, white rice, salad, 3pc mandoo, chef special side dish, and choice of protein.',
-    cents: 1600,
+    id: 'classic-bibimbab',
+    category: 'CLASSIC',
+    name: 'Bibimbab*',
+    nameKo: '비빔밥',
+    description: 'Shredded beef, vegetables and fried egg on rice with spicy sauce.',
+    cents: 1250,
+    tags: ['popular'],
+    spicy: 1,
+    included: ['Steamed Rice Bowl', 'Shredded Beef & Veggies', 'Fried Egg', 'Spicy Sauce']
+  },
+  {
+    id: 'classic-haemool-pajeon',
+    category: 'CLASSIC',
+    name: 'Haemool Pajeon',
+    nameKo: '해물파전',
+    description: 'Seafood and vegetable pancake.',
+    cents: 1650,
     tags: ['popular'],
     spicy: 0,
-    options: [
-      { label: 'Chicken Bulgogi', cents: 1600 },
-      { label: 'Fried Tofu Teriyaki', cents: 1600 },
-      { label: 'Spicy Pork', cents: 1700 },
-      { label: 'Beef Bulgogi', cents: 1900 },
-      { label: 'LA Galbi (Beef Short Ribs)', cents: 2300 }
-    ],
-    included: ['Choice of Protein', 'Miso Soup & White Rice', 'Salad & 3pc Mandoo', 'Chef Special Side']
+    included: ['Crispy Seafood Pancake', 'Green Onions & Veggies', 'Soy Dipping Sauce']
   },
   {
-    id: 'p06-ramen',
-    category: 'P06',
-    name: 'Ramen',
-    nameKo: '라면',
-    description: 'Chewy noodles in rich spicy or mild beef broth with egg and side of radish.',
-    cents: 1400,
-    tags: [],
-    spicy: 2,
-    choices: ['Beef (Spicy)', 'Beef (Mild)', 'Spicy Pork (Spicy)', 'Chicken (Mild)'],
-    included: ['Korean Ramen Noodles', 'Rich Broth & Egg', 'Pickled Radish']
-  },
-
-  // ── P07 Lunch Stew ──────────────────────────────────────────────
-  {
-    id: 'p07-bulgogi-stew',
-    category: 'P07',
-    name: 'Lunch Bulgogi Stew',
-    nameKo: '런치 뚝배기불고기',
-    description: 'Marinated beef stew with glass noodles, rice cake, onion, and scallion. Served with white rice & 5 banchan sides.',
-    cents: 1800,
-    image: '/assets/menu/bulgogi-stew.webp',
-    tags: ['popular'],
-    spicy: 0,
-    included: ['Bulgogi Earthenware Stew', 'Glass Noodles & Rice Cakes', ...STEW_BANCHAN],
-    pins: stewTrayPins('Bulgogi Stew')
-  },
-  {
-    id: 'p07-spicy-beef-soup',
-    category: 'P07',
-    name: 'Lunch Spicy Beef Soup',
-    nameKo: '런치 버섯육개장',
-    description: 'Rich spicy shredded beef soup with mushrooms, scallions, and glass noodles. Served with white rice & 5 banchan sides.',
-    cents: 1700,
-    image: '/assets/menu/spicy-beef-soup.webp',
-    tags: [],
-    spicy: 2,
-    included: ['Spicy Shredded Beef Soup', 'Mushrooms & Glass Noodles', ...STEW_BANCHAN],
-    pins: stewTrayPins('Spicy Beef Soup')
-  },
-  {
-    id: 'p07-kimchi-jjigae',
-    category: 'P07',
-    name: 'Lunch Kimchi Jjigae',
-    nameKo: '런치 김치찌개',
-    description: 'Spicy kimchi stew with pork and tofu. Served with white rice & 5 banchan sides.',
-    cents: 1600,
-    image: '/assets/menu/kimchi-jjigae.webp',
-    tags: ['popular'],
-    spicy: 2,
-    included: ['Aged Kimchi & Pork Stew', 'Silky Tofu', ...STEW_BANCHAN],
-    pins: stewTrayPins('Kimchi & Pork Stew')
-  },
-  {
-    id: 'p07-ox-bone-soup',
-    category: 'P07',
-    name: 'Lunch Ox Bone Soup',
-    nameKo: '런치 설렁탕',
-    description: 'Traditional Korean beef bone soup with glass noodles in rich milky broth. Served with white rice & 5 banchan sides.',
-    cents: 1600,
-    image: '/assets/menu/ox-bone-soup.webp',
-    tags: [],
-    spicy: 0,
-    included: ['Milky Ox Bone Broth', 'Tender Beef & Glass Noodles', ...STEW_BANCHAN],
-    pins: [
-      { label: 'Fresh Scallions', x: 50, y: 32 },
-      { label: 'Rich Ox Bone Broth', x: 50, y: 60 }
-    ]
-  },
-  {
-    id: 'p07-cabbage-kukbap',
-    category: 'P07',
-    name: 'Lunch Cabbage Kukbap',
-    nameKo: '런치 배추국밥',
-    description: 'Hearty Korean beef and napa cabbage soup simmered in savory broth. Served with white rice & 5 banchan sides.',
-    cents: 1700,
-    image: '/assets/menu/cabbage-kukbap.webp',
+    id: 'classic-kimchee-jeon',
+    category: 'CLASSIC',
+    name: 'Kimchee Jeon',
+    nameKo: '김치전',
+    description: 'Kimchee pancake.',
+    cents: 1450,
     tags: [],
     spicy: 1,
-    included: ['Beef & Napa Cabbage Soup', 'Savory Broth', ...STEW_BANCHAN],
+    included: ['Crispy Kimchee Pancake', 'Soy Dipping Sauce']
+  },
+  {
+    id: 'classic-ojinguh-bokeum',
+    category: 'CLASSIC',
+    name: 'Ojinguh Bokeum',
+    nameKo: '오징어볶음',
+    description: 'Squid and vegetables stir fried in spicy Korean sauce.',
+    cents: 1650,
+    tags: ['popular'],
+    spicy: 2,
+    included: ['Spicy Stir-Fried Squid', 'Vegetables', ...STEW_BANCHAN]
+  },
+  {
+    id: 'classic-jjambong',
+    category: 'CLASSIC',
+    name: 'Jjambong',
+    nameKo: '짬뽕',
+    description: 'Seafood and vegetable spicy soup with noodles.',
+    cents: 1415,
+    tags: ['popular'],
+    spicy: 2,
+    included: ['Spicy Seafood Broth', 'Fresh Noodles & Vegetables']
+  },
+  {
+    id: 'classic-ddukbokki',
+    category: 'CLASSIC',
+    name: 'Ddukbokki',
+    nameKo: '떡볶이',
+    description: 'Rice cake and vegetables simmered in spicy sauce.',
+    cents: 1295,
+    image: '/assets/menu/tteokbokki.webp',
+    tags: [],
+    spicy: 2,
+    included: ['Chewy Rice Cakes', 'Vegetables', 'Spicy Gochujang Sauce'],
     pins: [
-      { label: 'Napa Cabbage & Beef', x: 50, y: 36 },
-      { label: 'Savory Simmered Broth', x: 50, y: 64 }
+      { label: 'Rice Cakes & Veggies', x: 50, y: 50 },
+      { label: 'Spicy Korean Sauce', x: 50, y: 74 }
+    ]
+  },
+  {
+    id: 'classic-kimchee-bokeumbab',
+    category: 'CLASSIC',
+    name: 'Kimchee Bokeumbab*',
+    nameKo: '김치볶음밥',
+    description: 'Fried rice with kimchee.',
+    cents: 1345,
+    tags: [],
+    spicy: 1
+  },
+  {
+    id: 'classic-yachae-bokeumbab',
+    category: 'CLASSIC',
+    name: 'Yachae Bokeumbab*',
+    nameKo: '야채볶음밥',
+    description: 'Fried rice with vegetables.',
+    cents: 1345,
+    tags: [],
+    spicy: 0
+  },
+  {
+    id: 'classic-bokeumbab',
+    category: 'CLASSIC',
+    name: 'Bokeumbab*',
+    nameKo: '볶음밥',
+    description: 'Fried rice with chicken, beef or shrimp.',
+    cents: 1450,
+    tags: [],
+    spicy: 0,
+    choices: ['Chicken', 'Beef', 'Shrimp']
+  },
+  {
+    id: 'classic-japchaebab',
+    category: 'CLASSIC',
+    name: 'Japchaebab',
+    nameKo: '잡채밥',
+    description: 'Clear noodles stir fried with vegetables and beef over rice.',
+    cents: 1495,
+    image: '/assets/menu/japchae.webp',
+    tags: [],
+    spicy: 0,
+    included: ['Sweet Potato Glass Noodles', 'Beef & Vegetables', 'Steamed Rice'],
+    pins: [
+      { label: 'Glass Noodles & Beef', x: 50, y: 38 },
+      { label: 'Bell Peppers & Veggies', x: 50, y: 68 }
+    ]
+  },
+  {
+    id: 'classic-gimbab',
+    category: 'CLASSIC',
+    name: 'Gimbab',
+    nameKo: '김밥',
+    description: 'Rice and vegetables rolled up in dried seaweed.',
+    cents: 845,
+    tags: ['popular'],
+    spicy: 0
+  },
+  {
+    id: 'classic-tuigim-mandoo',
+    category: 'CLASSIC',
+    name: 'Tuigim Mandoo (8pcs.)',
+    nameKo: '튀김만두',
+    description: 'Deep fried potstickers (8 pieces).',
+    cents: 895,
+    image: '/assets/menu/mandoo.webp',
+    tags: ['popular'],
+    spicy: 0,
+    included: ['8pc Deep-Fried Potstickers', 'House Soy Dip'],
+    pins: [
+      { label: 'Crispy Tuigim Mandoo', x: 37, y: 52 },
+      { label: 'House Soy Dip', x: 75, y: 52 }
     ]
   },
 
-  // ── P09 Drinks ──────────────────────────────────────────────────
+  // ── LUNCH: Lunch Box Specials (Tue–Fri 11:00am–2:30pm) ───────────
   {
-    id: 'p09-barley-tea',
-    category: 'P09',
-    name: 'Korean Roasted Barley Tea (Iced)',
-    nameKo: '아이스 보리차',
-    description: 'Refreshing roasted Korean barley tea brewed in-house — caffeine-free and nutty.',
-    cents: 300,
+    id: 'lunch-galbi',
+    category: 'LUNCH',
+    name: 'Galbi Lunch Box',
+    nameKo: '갈비박스',
+    description: 'Tue–Fri 11:00am–2:30pm. Grilled prime beef short ribs marinated in Korean sauce.',
+    cents: 1450,
     tags: ['popular'],
     spicy: 0
   },
   {
-    id: 'p09-milkis',
-    category: 'P09',
-    name: 'Milkis (Korean Creamy Soda)',
-    nameKo: '밀키스',
-    description: 'Chilled Korean sparkling yogurt-cream soda.',
-    cents: 350,
+    id: 'lunch-bulgogi',
+    category: 'LUNCH',
+    name: 'Bulgogi Lunch Box',
+    nameKo: '불고기박스',
+    description: 'Tue–Fri 11:00am–2:30pm. Tender boneless prime beef marinated in Korean sauce.',
+    cents: 1050,
     tags: ['popular'],
     spicy: 0
   },
   {
-    id: 'p09-sikhye',
-    category: 'P09',
-    name: 'Sikhye (Sweet Rice Punch)',
-    nameKo: '식혜',
-    description: 'Traditional chilled Korean sweet malted rice drink.',
-    cents: 400,
+    id: 'lunch-maewoon-bulgogi',
+    category: 'LUNCH',
+    name: 'Maewoon Bulgogi Lunch Box',
+    nameKo: '매운불고기박스',
+    description: 'Tue–Fri 11:00am–2:30pm. Tender boneless prime beef marinated in spicy Korean sauce.',
+    cents: 1050,
+    tags: ['popular'],
+    spicy: 2
+  },
+  {
+    id: 'lunch-dweji-bulgogi',
+    category: 'LUNCH',
+    name: 'Dweji Bulgogi Lunch Box',
+    nameKo: '돼지불고기박스',
+    description: 'Tue–Fri 11:00am–2:30pm. Pork marinated in spicy Korean sauce.',
+    cents: 1015,
+    tags: ['popular'],
+    spicy: 2
+  },
+  {
+    id: 'lunch-chicken-bulgogi',
+    category: 'LUNCH',
+    name: 'Chicken Bulgogi Lunch Box',
+    nameKo: '닭불고기박스',
+    description: 'Tue–Fri 11:00am–2:30pm. Chicken marinated in spicy Korean sauce.',
+    cents: 1015,
+    tags: [],
+    spicy: 1
+  },
+  {
+    id: 'lunch-shrimp-bulgogi',
+    category: 'LUNCH',
+    name: 'Shrimp Bulgogi Lunch Box',
+    nameKo: '새우불고기박스',
+    description: 'Tue–Fri 11:00am–2:30pm. Shrimp marinated in spicy Korean sauce.',
+    cents: 1095,
+    tags: [],
+    spicy: 1
+  },
+  {
+    id: 'lunch-shrimp-teriyaki',
+    category: 'LUNCH',
+    name: 'Shrimp Teriyaki Lunch Box',
+    nameKo: '새우테리야키박스',
+    description: 'Tue–Fri 11:00am–2:30pm. Shrimp marinated in teriyaki sauce.',
+    cents: 1095,
     tags: [],
     spicy: 0
   },
   {
-    id: 'p09-soft-drink',
-    category: 'P09',
-    name: 'Soft Drink',
-    nameKo: '탄산음료',
-    description: 'Chilled canned soda.',
+    id: 'lunch-chicken-teriyaki',
+    category: 'LUNCH',
+    name: 'Chicken Teriyaki Lunch Box',
+    nameKo: '치킨테리야키박스',
+    description: 'Tue–Fri 11:00am–2:30pm. Chicken grilled in teriyaki sauce.',
+    cents: 1015,
+    tags: [],
+    spicy: 0
+  },
+  {
+    id: 'lunch-bbq-chicken',
+    category: 'LUNCH',
+    name: 'BBQ Chicken Lunch Box',
+    nameKo: '바베큐치킨박스',
+    description: 'Tue–Fri 11:00am–2:30pm. Grilled BBQ chicken marinated in Korean sauce.',
+    cents: 1015,
+    tags: [],
+    spicy: 0
+  },
+
+  // ── SIDE: Side Dishes ────────────────────────────────────────────
+  {
+    id: 'side-dish',
+    category: 'SIDE',
+    name: 'Side Dish',
+    nameKo: '반찬 추가',
+    description: 'Extra house side dish.',
+    cents: 150,
+    tags: [],
+    spicy: 0
+  },
+  {
+    id: 'side-lettuce',
+    category: 'SIDE',
+    name: 'Lettuce',
+    nameKo: '상추',
+    description: 'Fresh lettuce wraps.',
     cents: 300,
+    tags: [],
+    spicy: 0
+  },
+  {
+    id: 'side-rice',
+    category: 'SIDE',
+    name: 'Bowl of Rice',
+    nameKo: '공기밥',
+    description: 'Steamed white rice.',
+    cents: 200,
+    tags: [],
+    spicy: 0
+  },
+  {
+    id: 'side-egg-drop-soup',
+    category: 'SIDE',
+    name: 'Egg Drop Soup',
+    nameKo: '계란국',
+    description: 'Warm savory egg drop soup.',
+    cents: 300,
+    tags: [],
+    spicy: 0
+  },
+  {
+    id: 'side-sauce',
+    category: 'SIDE',
+    name: 'Sauce',
+    nameKo: '소스',
+    description: 'Extra dipping sauce.',
+    cents: 20,
+    tags: [],
+    spicy: 0
+  },
+
+  // ── DRINK: Beverages ─────────────────────────────────────────────
+  {
+    id: 'drink-fountain-soda',
+    category: 'DRINK',
+    name: 'Fountain Soda',
+    nameKo: '탄산음료',
+    description: 'Pepsi, Diet Pepsi, Sierra Mist, Dr. Pepper, Lemonade, Mountain Dew.',
+    cents: 225,
     tags: [],
     spicy: 0,
-    choices: ['Coke', 'Diet Coke', 'Sprite', 'Ginger Ale']
+    choices: ['Pepsi', 'Diet Pepsi', 'Sierra Mist', 'Dr. Pepper', 'Lemonade', 'Mountain Dew']
   },
   {
-    id: 'p09-iced-green-tea',
-    category: 'P09',
-    name: 'Iced Green Tea',
-    nameKo: '아이스 녹차',
-    description: 'Light, crisp unsweetened iced green tea.',
-    cents: 350,
+    id: 'drink-bottled-water',
+    category: 'DRINK',
+    name: 'Bottled Water',
+    nameKo: '생수',
+    description: 'Chilled bottled water.',
+    cents: 150,
     tags: [],
     spicy: 0
   },
   {
-    id: 'p09-bottled-water',
-    category: 'P09',
-    name: 'Bottled Water',
-    nameKo: '생수',
-    description: 'Chilled spring water.',
-    cents: 200,
+    id: 'drink-iced-tea',
+    category: 'DRINK',
+    name: 'Iced Tea',
+    nameKo: '아이스티',
+    description: 'Sweet or unsweetened.',
+    cents: 250,
+    tags: [],
+    spicy: 0,
+    choices: ['Sweet', 'Unsweetened']
+  },
+  {
+    id: 'drink-iced-plum-tea',
+    category: 'DRINK',
+    name: 'Iced Plum Tea (No Refill)',
+    nameKo: '매실차',
+    description: 'Chilled Korean plum tea.',
+    cents: 275,
+    tags: ['popular'],
+    spicy: 0
+  },
+  {
+    id: 'drink-hot-tea',
+    category: 'DRINK',
+    name: 'Hot Tea (No Refill)',
+    nameKo: '따뜻한 차',
+    description: "Green Tea, Solomon's Seal Tea, Ginseng Tea, Ginger Tea, Citron Tea.",
+    cents: 245,
+    tags: [],
+    spicy: 0,
+    choices: ['Green Tea', "Solomon's Seal Tea", 'Ginseng Tea', 'Ginger Tea', 'Citron Tea']
+  },
+  {
+    id: 'drink-coffee',
+    category: 'DRINK',
+    name: 'Coffee',
+    nameKo: '커피',
+    description: 'Fresh brewed coffee.',
+    cents: 225,
+    tags: [],
+    spicy: 0
+  },
+  {
+    id: 'drink-domestic-beer',
+    category: 'DRINK',
+    name: 'Domestic Beer',
+    nameKo: '미국 맥주',
+    description: 'In-store dine-in only (21+): Coors Light, Bud Light, Miller Lite. $3.25.',
+    cents: 325,
+    online: false,
+    tags: [],
+    spicy: 0
+  },
+  {
+    id: 'drink-korean-beer',
+    category: 'DRINK',
+    name: 'Korean Beer',
+    nameKo: '한국 맥주',
+    description: 'In-store dine-in only (21+). $3.50.',
+    cents: 350,
+    online: false,
+    tags: [],
+    spicy: 0
+  },
+  {
+    id: 'drink-korean-wine',
+    category: 'DRINK',
+    name: 'Korean Wine',
+    nameKo: '한국 전통주',
+    description: 'In-store dine-in only (21+). $13.95–$16.95.',
+    cents: 1395,
+    online: false,
     tags: [],
     spicy: 0
   }
