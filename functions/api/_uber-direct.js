@@ -130,7 +130,7 @@ function getSigningSecret(env) {
     e.UBER_DIRECT_CLIENT_SECRET ||
     e.DOORDASH_SIGNING_SECRET ||
     e.SQUARE_ACCESS_TOKEN ||
-    'arisu1099-sandbox-quote-signing-key'
+    'kbbq-sandbox-quote-signing-key'
   ).trim();
   return secret;
 }

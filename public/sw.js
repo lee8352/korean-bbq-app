@@ -1,10 +1,10 @@
-/* ARISU 1099 service worker — network-first for app code/shell (instant PWA updates), never caches /api/*. */
-const VERSION = 'arisu-v11';
+/* Korean BBQ service worker — network-first for app code/shell (instant PWA updates), never caches /api/*. */
+const VERSION = 'kbbq-v12';
 const SHELL = [
   './',
   './index.html',
-  './css/theme.css?v=11',
-  './js/app.js?v=11',
+  './css/theme.css?v=12',
+  './js/app.js?v=12',
   './js/cart.js',
   './js/checkout.js',
   './js/config.js',
@@ -12,7 +12,7 @@ const SHELL = [
   './data/menu.js',
   './manifest.webmanifest',
   './assets/banner-wide.webp',
-  './assets/arisu-qr.svg',
+  './assets/kbbq-qr.svg',
   './assets/icons/icon-192.png'
 ];
 

@@ -1,7 +1,7 @@
 /**
- * ARISU 1099 — App shell controller (vanilla ES modules, no build step).
+ * Korean BBQ — App shell controller (vanilla ES modules, no build step).
  * - Zero-flicker surgical DOM updates on +Add / stepper / photo pins / options / dropdown
- * - Full-bleed banner with integrated live Open/4.8★/Address/Phone dock → Menu immediately below
+ * - Full-bleed banner with integrated live Open/4.6★/Address/Phone dock → Menu immediately below
  * - Chef JK-style full-bleed item detail photo with 3–4 non-overlapping floating callout pins
  * - In-app browser (KakaoTalk/Instagram) Open-in-Chrome install flow + bottom QR & Share + Install App
  */
@@ -108,11 +108,36 @@ const to12h = (hhmm) => {
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 };
 
+function normalizeDayIntervals(entry) {
+  if (!Array.isArray(entry) || !entry.length) return [];
+  if (typeof entry[0] === 'string') return entry.length >= 2 ? [[entry[0], entry[1]]] : [];
+  return entry.filter((p) => Array.isArray(p) && p.length >= 2 && p[0] && p[1]);
+}
+
 function renderOpenStatus() {
   const { day, minutes } = storeNowParts();
-  const [o, c] = APP_CONFIG.store.hours[day] || [];
-  const open = Boolean(o && minutes >= toMin(o) && minutes < toMin(c));
-  const text = open ? `Open · until ${to12h(c)}` : (o ? `Closed · opens ${to12h(o)}` : 'Closed');
+  const intervals = normalizeDayIntervals(APP_CONFIG.store.hours[day]);
+  const active = intervals.find(([o, c]) => minutes >= toMin(o) && minutes < toMin(c));
+  const nextToday = !active ? intervals.find(([o]) => minutes < toMin(o)) : null;
+  const open = Boolean(active);
+
+  let text = 'Closed';
+  if (active) {
+    text = `Open · until ${to12h(active[1])}`;
+  } else if (nextToday) {
+    text = `Closed · opens ${to12h(nextToday[0])}`;
+  } else {
+    const shortDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    for (let offset = 1; offset <= 7; offset++) {
+      const nd = (day + offset) % 7;
+      const nIntervals = normalizeDayIntervals(APP_CONFIG.store.hours[nd]);
+      if (nIntervals.length) {
+        text = `Closed · opens ${shortDays[nd]} ${to12h(nIntervals[0][0])}`;
+        break;
+      }
+    }
+  }
+
   state.openInfo = { open, text, day };
   const cls = `status-pill ${open ? 'is-open' : 'is-closed'}`;
   const labelHtml = `${esc(text)} <span aria-hidden="true" style="font-size:10px;opacity:0.75">▾</span>`;
@@ -133,16 +158,19 @@ function openHoursModal() {
   const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const order = [1, 2, 3, 4, 5, 6, 0]; // Mon → Sun
   const rows = order.map((d) => {
-    const [o, c] = s.hours[d] || [];
+    const intervals = normalizeDayIntervals(s.hours[d]);
     const isToday = d === today;
+    const hoursLabel = intervals.length
+      ? intervals.map(([o, c]) => `${to12h(o)} – ${to12h(c)}`).join('<br/>')
+      : 'Closed';
     return `<div class="hours-row ${isToday ? 'is-today' : ''}">
       <span>${dayNames[d]}${isToday ? '<span class="hours-today-tag">Today</span>' : ''}</span>
-      <span>${o && c ? `${to12h(o)} – ${to12h(c)}` : 'Closed'}</span>
+      <span style="text-align:right">${hoursLabel}</span>
     </div>`;
   }).join('');
 
   $sheetRoot.innerHTML = `<div class="sheet-backdrop" data-close>
-    <div class="sheet" role="dialog" aria-modal="true" aria-label="ARISU 1099 Store Hours">
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Korean BBQ Store Hours">
       <button type="button" class="sheet-close" data-close aria-label="Close">×</button>
       <h2>Store Hours</h2>
       <div class="ko">${esc(s.name)}</div>
@@ -541,13 +569,13 @@ function getAndroidChromeIntentUrl() {
 function openQrModal() {
   const shareUrl = getShareUrl();
   $sheetRoot.innerHTML = `<div class="sheet-backdrop" data-close>
-    <div class="sheet" role="dialog" aria-modal="true" aria-label="Share ARISU 1099">
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Share Korean BBQ">
       <button type="button" class="sheet-close" data-close aria-label="Close">×</button>
       <div class="qr-modal-box">
-        <h2>ARISU 1099</h2>
+        <h2>Korean BBQ</h2>
         <div class="ko">Scan with any phone camera to open the ordering app</div>
         <div class="qr-frame">
-          <img src="./assets/arisu-qr.svg" alt="ARISU 1099 Ordering QR Code" />
+          <img src="./assets/kbbq-qr.svg" alt="Korean BBQ Ordering QR Code" />
         </div>
         <div style="font-size:12px;color:var(--muted);margin-bottom:14px;word-break:break-all">${esc(shareUrl)}</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -564,8 +592,8 @@ function openQrModal() {
       if (navigator.share) {
         try {
           await navigator.share({
-            title: 'ARISU 1099 — Greenville, SC',
-            text: 'Order Korean BBQ & authentic stews directly from ARISU 1099.',
+            title: 'Korean BBQ — Greenville, SC',
+            text: 'Order authentic homestyle Korean BBQ & stews directly from Korean BBQ.',
             url: shareUrl
           });
           return;
@@ -634,17 +662,17 @@ async function openInstallExperience() {
     bodyHtml = `<div class="install-steps">
         <div><strong>1.</strong> Tap the browser menu (<strong>⋮</strong>) in the top-right corner.</div>
         <div><strong>2.</strong> Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</div>
-        <div style="font-size:12px;color:var(--muted);margin-top:6px">If ARISU 1099 is already installed, open it directly from your Home Screen.</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px">If Korean BBQ is already installed, open it directly from your Home Screen.</div>
       </div>
       <button type="button" class="btn btn-primary btn-block" data-close>Got it</button>`;
   }
 
   $sheetRoot.innerHTML = `<div class="sheet-backdrop" data-close>
-    <div class="sheet" role="dialog" aria-modal="true" aria-label="Install ARISU 1099 App">
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Install Korean BBQ App">
       <button type="button" class="sheet-close" data-close aria-label="Close">×</button>
       <div class="qr-modal-box">
-        <img src="./assets/icons/icon-192.png" alt="ARISU 1099" style="width:62px;height:62px;border-radius:15px;border:1px solid var(--line-strong);margin:0 auto 10px" />
-        <h2>Install ARISU 1099 App</h2>
+        <img src="./assets/icons/icon-192.png" alt="Korean BBQ" style="width:62px;height:62px;border-radius:15px;border:1px solid var(--line-strong);margin:0 auto 10px" />
+        <h2>Install Korean BBQ App</h2>
         <div class="ko">Instant Home Screen access — no App Store needed</div>
         ${bodyHtml}
       </div>
@@ -717,14 +745,14 @@ function viewMenu() {
 
   return `
     <div class="hero-fullbleed">
-      <img src="./assets/banner-wide.webp" alt="ARISU 1099 Korean Restaurant — Greenville, SC" />
+      <img src="./assets/banner-wide.webp" alt="${esc(s.name)} — ${esc(s.locationLabel)}" />
       <div class="hero-info-dock">
         <div class="hero-info-top">
           <button type="button" id="menu-open-status" class="status-pill ${state.openInfo.open ? 'is-open' : 'is-closed'}" data-open-hours aria-label="View weekly hours">${esc(state.openInfo.text)} <span aria-hidden="true" style="font-size:10px;opacity:0.75">▾</span></button>
-          <span class="store-strip-rating"><span class="star" aria-hidden="true">★</span> 4.8 (380+)</span>
+          <span class="store-strip-rating"><span class="star" aria-hidden="true">★</span> ${esc(s.ratingShort || '4.6 (1.1k+)')}</span>
         </div>
         <div class="hero-info-sub">
-          <a href="${esc(s.mapsHref)}" target="_blank" rel="noopener">1099 E Butler Rd #101-A, Greenville</a>
+          <a href="${esc(s.mapsHref)}" target="_blank" rel="noopener">${esc(s.addressShort || s.address)}</a>
           <span aria-hidden="true">·</span>
           <a href="${esc(s.phoneHref)}">${esc(s.phoneDisplay)}</a>
         </div>
@@ -761,10 +789,10 @@ function viewMenu() {
     <footer class="app-utility-footer">
       <div class="app-utility-head">
         <div class="app-utility-brand">
-          <img src="./assets/icons/icon-192.png" alt="ARISU 1099" />
+          <img src="./assets/icons/icon-192.png" alt="${esc(s.name)}" />
           <div>
-            <strong>ARISU 1099 · Greenville, SC</strong>
-            <small>1099 E Butler Rd #101-A · Direct Ordering</small>
+            <strong>${esc(s.name)} · ${esc(s.locationLabel)}</strong>
+            <small>${esc(s.address)} · Direct Ordering</small>
           </div>
         </div>
       </div>
@@ -785,7 +813,7 @@ function viewMenu() {
       </div>
     </footer>
 
-    <div class="demo-footnote">Demo Preview — Full P01–P10 menu synced upon launch</div>`;
+    <div class="demo-footnote">Demo Preview — Full menu synced upon launch</div>`;
 }
 
 function viewCart() {
@@ -815,7 +843,7 @@ function viewOrders() {
     return `<article class="order-card">
       <div class="order-card-head">
         <div>
-          <strong style="font-size:16px">Order #${esc(o.orderShortCode || 'ARISU')}</strong>
+          <strong style="font-size:16px">Order #${esc(o.orderShortCode || 'KBBQ')}</strong>
           <div class="ko" style="font-size:12px;color:var(--muted)">${esc(new Date(o.createdAt).toLocaleString())}</div>
         </div>
         <span class="order-pill ${isDel ? 'is-delivery' : ''}">${isDel ? 'Delivery' : 'Pickup'} · ${money(o.totalCents)}</span>
@@ -1137,14 +1165,14 @@ function launchCheckout() {
 /* ── Session-Only Top PWA Install Banner ──────────────────────── */
 function renderPwaBanner() {
   if (!$pwaBanner || isNativeApp() || isStandalonePwa() || isDesktop()) return;
-  try { if (sessionStorage.getItem('arisu.pwa.dismissed.session') === '1') return; } catch (e) {}
+  try { if (sessionStorage.getItem('kbbq.pwa.dismissed.session') === '1') return; } catch (e) {}
 
   if (state.deferredInstallPrompt) {
     $pwaBanner.hidden = false;
     $pwaBanner.innerHTML = `<div class="pwa-banner-inner">
-      <img class="pwa-banner-icon" src="./assets/icons/icon-192.png" alt="Arisu 1099" />
+      <img class="pwa-banner-icon" src="./assets/icons/icon-192.png" alt="Korean BBQ" />
       <div class="pwa-banner-copy">
-        <strong>Install ARISU 1099 App</strong>
+        <strong>Install Korean BBQ App</strong>
         Faster ordering & one-tap reorder from your home screen.
       </div>
       <div class="pwa-banner-actions">
@@ -1155,9 +1183,9 @@ function renderPwaBanner() {
   } else if (isIosSafari()) {
     $pwaBanner.hidden = false;
     $pwaBanner.innerHTML = `<div class="pwa-banner-inner">
-      <img class="pwa-banner-icon" src="./assets/icons/icon-192.png" alt="Arisu 1099" />
+      <img class="pwa-banner-icon" src="./assets/icons/icon-192.png" alt="Korean BBQ" />
       <div class="pwa-banner-copy">
-        <strong>Add ARISU 1099 to Home Screen</strong>
+        <strong>Add Korean BBQ to Home Screen</strong>
         Tap <strong>Share (⎋)</strong> → <strong>Add to Home Screen</strong>.
       </div>
       <div class="pwa-banner-actions">
@@ -1183,7 +1211,7 @@ if ($pwaBanner) {
   $pwaBanner.addEventListener('click', async (e) => {
     if (e.target.closest('[data-pwa-dismiss]')) {
       $pwaBanner.hidden = true;
-      try { sessionStorage.setItem('arisu.pwa.dismissed.session', '1'); } catch (err) {}
+      try { sessionStorage.setItem('kbbq.pwa.dismissed.session', '1'); } catch (err) {}
       return;
     }
     if (e.target.closest('[data-pwa-install]')) {

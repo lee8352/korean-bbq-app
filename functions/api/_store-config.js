@@ -17,36 +17,36 @@ export const BRAND = {
   idPrefix: 'kbbq'
 };
 
-// Courier pickup address (Uber Direct + DoorDash Drive) — replace with actual store address in new project
+// Courier pickup address (Uber Direct + DoorDash Drive)
 export const STORE_PICKUP = {
   name: 'Korean BBQ',
-  street: '1099 E Butler Rd',
-  apt: '#101-A',
+  street: '1170 Woodruff Rd',
+  apt: '',
   city: 'Greenville',
   state: 'SC',
   zip: '29607',
   country: 'US',
-  phoneE164: '+18643491099',
-  phoneDisplay: '(864) 349-1099'
+  phoneE164: '+18642860505',
+  phoneDisplay: '(864) 286-0505'
 };
 
-// 1099 E Butler Rd #101-A, Greenville, SC 29607 — Google Places geocode
+// 1170 Woodruff Rd, Greenville, SC 29607 — OSM verified POI (corner of Woodruff Rd & Miller Rd)
 export const STORE_ORIGIN = {
-  latitude: 34.8117266,
-  longitude: -82.278437
+  latitude: 34.824819,
+  longitude: -82.2961615
 };
 
-// Display hours (local America/New_York). Verify with the owner before launch.
+// Display hours (local America/New_York). Supports multiple intervals per day for lunch/dinner break.
 export const STORE_HOURS = {
   timezone: 'America/New_York',
   // 0 = Sunday … 6 = Saturday; times are 24h "HH:MM"
   weekly: {
-    0: { open: '11:30', close: '20:00' },
-    1: { open: '11:00', close: '21:00' },
-    2: { open: '11:00', close: '21:00' },
-    3: { open: '11:00', close: '21:00' },
-    4: { open: '11:00', close: '21:00' },
-    5: { open: '11:00', close: '22:00' },
-    6: { open: '11:00', close: '22:00' }
+    0: [{ open: '11:00', close: '20:30' }],
+    1: [],
+    2: [{ open: '11:00', close: '14:30' }, { open: '17:00', close: '21:00' }],
+    3: [{ open: '11:00', close: '14:30' }, { open: '17:00', close: '21:00' }],
+    4: [{ open: '11:00', close: '14:30' }, { open: '17:00', close: '21:00' }],
+    5: [{ open: '11:00', close: '14:30' }, { open: '17:00', close: '21:00' }],
+    6: [{ open: '11:00', close: '21:00' }]
   }
 };

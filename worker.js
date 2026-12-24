@@ -7,7 +7,7 @@ import { onRequestPost as handlePromoValidate } from './functions/api/promo-vali
 import { APPLE_PAY_DOMAIN_ASSOCIATION } from './functions/api/_apple-pay-domain.js';
 
 /**
- * ARISU 1099 — Cloudflare Worker entry
+ * Korean BBQ — Cloudflare Worker entry
  * - /api/*  : Square checkout, delivery quote (Uber Direct / DoorDash Drive), Places autocomplete, promo codes
  * - static  : PWA shell from ./public (ASSETS binding)
  * - CORS    : allows the Capacitor native shells (capacitor://localhost, https://localhost)

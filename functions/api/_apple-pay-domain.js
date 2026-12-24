@@ -1,8 +1,8 @@
 /**
  * Apple Pay merchant domain association for THIS app's domain.
  *
- * Leave empty until Apple Pay is enabled for the Arisu 1099 Square account:
- *   Square Developer Dashboard → (Arisu app) → Apple Pay → Add domain → download the
+ * Leave empty until Apple Pay is enabled for the Korean BBQ Square account:
+ *   Square Developer Dashboard → (Korean BBQ app) → Apple Pay → Add domain → download the
  *   `apple-developer-merchantid-domain-association` file → either
  *     (a) save it as `public/.well-known/apple-developer-merchantid-domain-association`, or
  *     (b) paste its contents into the string below.

@@ -1,4 +1,4 @@
-/* ARISU 1099 — "Warm Hanji & Hanok Wood" Design System (v4)
+/* Korean BBQ — "Warm Hanji & Earthenware Terracotta" Design System (v12)
  * Mobile-first native app shell (<1024px) + 1200px Desktop Ordering Web (>=1024px)
  */
 :root {
@@ -1460,7 +1460,7 @@ a:hover { text-decoration: underline; }
   line-height: 1.55;
 }
 
-/* ── ARISU 1099 Digital Receipt Paper ─────────────────────────── */
+/* ── Korean BBQ Digital Receipt Paper ─────────────────────────── */
 .receipt-paper {
   background: #FFFFFF;
   border: 1px solid var(--line-strong);

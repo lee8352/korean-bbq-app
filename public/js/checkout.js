@@ -82,18 +82,18 @@ export function openReceiptModal(root, order, { onClose } = {}) {
   const showBreakdown = subtotalCents > 0;
 
   root.innerHTML = `<div class="sheet-backdrop" data-receipt-close>
-    <div class="sheet" role="dialog" aria-modal="true" aria-label="ARISU 1099 Receipt">
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Korean BBQ Receipt">
       <button type="button" class="sheet-close" data-receipt-close aria-label="Close">×</button>
       <div class="receipt-paper">
         <div class="receipt-brand">
-          <img src="./assets/icons/icon-192.png" alt="ARISU 1099" />
-          <strong>ARISU 1099</strong>
+          <img src="./assets/icons/icon-192.png" alt="Korean BBQ" />
+          <strong>Korean BBQ</strong>
           <small>${esc(s.address)} · ${esc(s.phoneDisplay)}</small>
           ${!isProd ? '<span class="receipt-sandbox-pill">SANDBOX TEST RECEIPT</span>' : ''}
         </div>
 
         <div class="receipt-meta">
-          <div><span>Order</span><strong>#${esc(order.orderShortCode || 'ARISU')}</strong></div>
+          <div><span>Order</span><strong>#${esc(order.orderShortCode || 'KBBQ')}</strong></div>
           <div><span>Date</span><span>${esc(createdStr)}</span></div>
           <div><span>Type</span><span>${isDel ? 'Delivery (Direct Courier)' : 'Pickup'}</span></div>
           ${order.customerName ? `<div><span>Guest</span><span>${esc(order.customerName)}</span></div>` : ''}
@@ -120,7 +120,7 @@ export function openReceiptModal(root, order, { onClose } = {}) {
           </div>
         </div>
 
-        <div class="receipt-foot">Thank you for ordering directly from ARISU 1099!</div>
+        <div class="receipt-foot">Thank you for ordering directly from Korean BBQ!</div>
       </div>
 
       <div style="display:grid;gap:8px;margin-top:12px">
@@ -219,7 +219,7 @@ export async function openCheckout({ root, squareConfig, initialPromoCode = '', 
     try {
       const t = computeTotals();
       paymentRequest.update({
-        total: { amount: (t.total / 100).toFixed(2), label: 'ARISU 1099' }
+        total: { amount: (t.total / 100).toFixed(2), label: 'Korean BBQ' }
       });
     } catch (e) {}
   };
@@ -308,7 +308,7 @@ export async function openCheckout({ root, squareConfig, initialPromoCode = '', 
 
       <label class="check">
         <input id="co-optin" type="checkbox" ${saved.marketingOptIn ? 'checked' : ''} />
-        <span>Text or email me exclusive promo codes & specials from ARISU 1099 (optional, unsubscribe anytime).</span>
+        <span>Text or email me exclusive promo codes & specials from Korean BBQ (optional, unsubscribe anytime).</span>
       </label>
 
       <div id="wallet-row" class="wallet-row" hidden>
@@ -519,7 +519,7 @@ export async function openCheckout({ root, squareConfig, initialPromoCode = '', 
           paymentRequest = payments.paymentRequest({
             countryCode: 'US',
             currencyCode: 'USD',
-            total: { amount: (Math.max(100, initialTotal) / 100).toFixed(2), label: 'ARISU 1099' }
+            total: { amount: (Math.max(100, initialTotal) / 100).toFixed(2), label: 'Korean BBQ' }
           });
         } catch (e) { paymentRequest = null; }
 

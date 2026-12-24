@@ -5,7 +5,7 @@
  * Example Cloudflare env var `PROMO_CODES` (JSON object or array):
  * {
  *   "WELCOME10": { "type": "percent", "value": 10, "minSubtotalDollars": 25, "maxDiscountDollars": 20, "label": "Launch 10% Off" },
- *   "ARISU5":    { "type": "fixed", "amountDollars": 5, "minSubtotalDollars": 30, "label": "$5 Off Direct Order" },
+ *   "WELCOME3":  { "type": "fixed", "amountDollars": 3, "minSubtotalDollars": 25, "label": "$3 Off Orders $25+" },
  *   "DELIV5":    { "type": "fixed", "amountDollars": 5, "orderType": "DELIVERY", "expiresAt": "2026-12-31", "label": "$5 Off Delivery" }
  * }
  */
@@ -215,13 +215,13 @@ export function evaluatePromoCode(env, rawCode, opts = {}) {
 
   const squareDiscount = usedPercentageMode
     ? {
-        uid: 'arisu-promo-discount',
+        uid: 'kbbq-promo-discount',
         name: `Promo ${entry.code} (${entry.label})`.slice(0, 255),
         percentage: String(entry.percent),
         scope: 'ORDER'
       }
     : {
-        uid: 'arisu-promo-discount',
+        uid: 'kbbq-promo-discount',
         name: `Promo ${entry.code} (${entry.label})`.slice(0, 255),
         amount_money: {
           amount: discountCents,

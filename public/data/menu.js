@@ -1,5 +1,5 @@
 /**
- * ARISU 1099 — Menu catalog (single source of truth)
+ * Korean BBQ — Menu catalog (single source of truth)
  * - In-store menu prices (cents)
  * - `review`: { author, badge, rating, text } (editable per dish)
  * - `included`: dish & banchan summary text
@@ -466,8 +466,8 @@ export const MENU_ITEMS = [
   {
     id: 'p06-lunch-box',
     category: 'P06',
-    name: 'Arisu Lunch Box',
-    nameKo: '아리수 런치박스',
+    name: 'Korean BBQ Lunch Box',
+    nameKo: '코리안 BBQ 런치박스',
     description: '11:00 AM–2:30 PM (Except Sunday & Holidays). Miso soup, white rice, salad, 3pc mandoo, chef special side dish, and choice of protein.',
     cents: 1600,
     tags: ['popular'],
@@ -636,5 +636,5 @@ export function findMenuItem(id) {
 }
 
 if (typeof window !== 'undefined') {
-  window.ARISU_MENU = { MENU_CATEGORIES, MENU_ITEMS };
+  window.KBBQ_MENU = { MENU_CATEGORIES, MENU_ITEMS };
 }

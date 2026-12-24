@@ -18,22 +18,24 @@ export const APP_CONFIG = {
     shortName: 'Korean BBQ',
     locationLabel: 'Greenville, SC',
     tagline: 'Authentic Homestyle Korean Kitchen',
-    ratingText: 'Google 4.8★ (380+ Reviews)',
-    address: '1099 E Butler Rd #101-A, Greenville, SC 29607',
-    phoneDisplay: '(864) 349-1099',
-    phoneHref: 'tel:+18643491099',
-    mapsHref: 'https://maps.google.com/?q=ARISU+1099+Korean+Restaurant+1099+E+Butler+Rd+Greenville+SC',
-    hoursSummary: 'Mon–Thu 11:00 AM–9:00 PM · Fri–Sat 11:00 AM–10:00 PM · Sun 11:30 AM–8:00 PM',
+    ratingText: 'Google 4.6★ (1.1k+ Reviews)',
+    ratingShort: '4.6 (1.1k+)',
+    address: '1170 Woodruff Rd, Greenville, SC 29607',
+    addressShort: '1170 Woodruff Rd, Greenville',
+    phoneDisplay: '(864) 286-0505',
+    phoneHref: 'tel:+18642860505',
+    mapsHref: 'https://maps.google.com/?q=Korean+BBQ+1170+Woodruff+Rd+Greenville+SC+29607',
+    hoursSummary: 'Tue–Fri 11:00 AM–2:30 PM, 5:00–9:00 PM · Sat 11:00 AM–9:00 PM · Sun 11:00 AM–8:30 PM · Mon Closed',
     timezone: 'America/New_York',
-    // 0 = Sun … 6 = Sat (keep in sync with functions/api/_store-config.js)
+    // 0 = Sun … 6 = Sat (supports multiple intervals per day; keep in sync with functions/api/_store-config.js)
     hours: {
-      0: ['11:30', '20:00'],
-      1: ['11:00', '21:00'],
-      2: ['11:00', '21:00'],
-      3: ['11:00', '21:00'],
-      4: ['11:00', '21:00'],
-      5: ['11:00', '22:00'],
-      6: ['11:00', '22:00']
+      0: [['11:00', '20:30']],
+      1: [],
+      2: [['11:00', '14:30'], ['17:00', '21:00']],
+      3: [['11:00', '14:30'], ['17:00', '21:00']],
+      4: [['11:00', '14:30'], ['17:00', '21:00']],
+      5: [['11:00', '14:30'], ['17:00', '21:00']],
+      6: [['11:00', '21:00']]
     }
   }
 };

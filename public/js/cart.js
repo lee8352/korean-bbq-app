@@ -1,12 +1,12 @@
 /**
  * Client state store (localStorage-persisted):
- * - Cart lines (`arisu.cart.v1`) matching server catalog key format (`${id}` or `${id}__${optionLabel}`)
- * - Customer profile auto-fill (`arisu.customer.v1`) for repeat orders without sign-up
- * - Order history (`arisu.orders.v1`) for Orders tab, live tracking links & 1-click reorder
+ * - Cart lines (`kbbq.cart.v1`) matching server catalog key format (`${id}` or `${id}__${optionLabel}`)
+ * - Customer profile auto-fill (`kbbq.customer.v1`) for repeat orders without sign-up
+ * - Order history (`kbbq.orders.v1`) for Orders tab, live tracking links & 1-click reorder
  */
-const CART_KEY = 'arisu.cart.v1';
-const CUSTOMER_KEY = 'arisu.customer.v1';
-const ORDERS_KEY = 'arisu.orders.v1';
+const CART_KEY = 'kbbq.cart.v1';
+const CUSTOMER_KEY = 'kbbq.customer.v1';
+const ORDERS_KEY = 'kbbq.orders.v1';
 const listeners = new Set();
 
 function loadCart() {

@@ -1,18 +1,18 @@
-# ARISU 1099 — Direct Ordering Web + Mobile App
+# Korean BBQ — Direct Ordering Web + Mobile App
 
-ARISU 1099 Korean Restaurant (1099 E Butler Rd #101-A, Greenville, SC 29607 · (864) 349-1099)
+Korean BBQ (1170 Woodruff Rd, Greenville, SC 29607 · (864) 286-0505)
 전용 **자체 주문 웹 + 설치형 PWA + Capacitor iOS/Android 앱** 단일 코드베이스입니다.
 
 백엔드(Square 결제 · Uber Direct / DoorDash Drive 배달 · Google Places 주소 자동완성 · 쿠폰 · Square 고객목록 동기화)는
-`lee8352/Chef-jk-menu`에서 검증된 모듈을 그대로 이관했고, 매장 정보·메뉴·디자인은 Arisu 1099 전용으로 분리했습니다.
+검증된 템플릿 모듈을 기반으로 구성했고, 매장 정보·메뉴·디자인은 Korean BBQ 전용으로 분리했습니다.
 
 ## 구조
 
 ```text
-arisu1099-app/
+korean-bbq-app/
 ├── worker.js                  # Cloudflare Worker: /api 라우팅 + CORS(Capacitor) + 정적 에셋 + immutable 캐시
-├── wrangler.jsonc             # name: arisu1099-app
-├── capacitor.config.json      # appId com.arisu1099.app · webDir public
+├── wrangler.jsonc             # name: korean-bbq-app
+├── capacitor.config.json      # appId com.koreanbbq.app · webDir public
 ├── package.json               # dev / deploy / check / cap:* 스크립트
 ├── scripts/check.mjs          # 오프라인 스모크 테스트 (문법 · 메뉴 · 서버가격 · 라우팅)
 ├── functions/api/
@@ -26,14 +26,14 @@ arisu1099-app/
 │   ├── _promo-codes.js / promo-validate.js
 │   ├── _square-customers.js   # 무회원 고객목록 자동 저장 + 마케팅 수신 동의
 │   ├── square-config.js       # 프론트 공개 설정
-│   └── _apple-pay-domain.js   # (비어 있음 — Arisu Square 계정으로 새로 발급)
+│   └── _apple-pay-domain.js   # (비어 있음 — Korean BBQ Square 계정으로 새로 발급)
 └── public/
-    ├── index.html             # 앱 셸 + 하단 탭바 (Home · Menu · Cart · Orders)
+    ├── index.html             # 앱 셸 + 하단 탭바 (Menu · Tray · Orders)
     ├── manifest.webmanifest · sw.js
-    ├── css/theme.css          # 디자인 토큰 (안 A: Warm Hanji & Indigo)
+    ├── css/theme.css          # 디자인 토큰 (Warm Hanji & Terracotta #A05A3C)
     ├── data/menu.js           # ★ 메뉴 단일 소스 (프론트 + 서버 공용)
     ├── js/app.js · cart.js · checkout.js · config.js · util.js
-    └── assets/icons · assets/menu (새 음식 사진 WebP 위치)
+    └── assets/                # 배너 · QR(SVG/1024px PNG) · 아이콘 · 음식 사진(WebP)
 ```
 
 ## 로컬 실행 / 배포
@@ -42,7 +42,7 @@ arisu1099-app/
 npm install
 npm run check          # 오프라인 스모크 테스트
 npx wrangler dev       # http://localhost:8787
-npx wrangler deploy    # https://arisu1099-app.<subdomain>.workers.dev
+npx wrangler deploy    # https://korean-bbq-app.lee83527.workers.dev
 ```
 
 ## Cloudflare 환경변수 (Settings → Variables and Secrets)
@@ -50,7 +50,7 @@ npx wrangler deploy    # https://arisu1099-app.<subdomain>.workers.dev
 | 이름 | 필수 | 설명 |
 | --- | --- | --- |
 | `SQUARE_APP_ID` | ✅ | Square Web Payments SDK Application ID |
-| `SQUARE_LOCATION_ID` | ✅ | Arisu 1099 매장 Location ID |
+| `SQUARE_LOCATION_ID` | ✅ | Korean BBQ 매장 Location ID |
 | `SQUARE_ACCESS_TOKEN` | ✅ (Secret) | Square Access Token |
 | `SQUARE_ENV` | | `sandbox`(기본) / `production` |
 | `SQUARE_TAX_RATE` | | 기본 `0.08` (SC 6% + Greenville 2% hospitality — 매장 위치 기준 재확인) |

@@ -26,23 +26,16 @@
 7. **Capacitor 네이티브** — `cap add ios/android`, 스플래시/아이콘(`@capacitor/assets`), 푸시 알림(`@capacitor/push-notifications` + FCM/APNs)
 8. **배포** — `npx wrangler deploy` 후 `public/js/config.js`의 `productionApiBase`를 실제 URL로 확인
 
-## 새 프로젝트 첫 메시지 (복사해서 붙여넣기)
+## 매장 정보
 
 ```markdown
-이 리포지토리(lee8352/arisu1099-app)는 ARISU 1099 Korean Restaurant (Greenville, SC)의
-자체 주문 웹 + PWA + Capacitor 앱 스타터야. README.md와 HANDOFF.md를 먼저 읽고 현재 구조를 파악해 줘.
-(참고용으로 lee8352/Chef-jk-menu 리포의 public/index.html 체크아웃 기능을 계승할 거야.)
+이 리포지토리(lee8352/korean-bbq-app)는 Korean BBQ (Greenville, SC)의
+자체 주문 웹 + PWA + Capacitor 앱입니다.
 
 [매장 정보]
-- 1099 E Butler Rd #101-A, Greenville, SC 29607 · (864) 349-1099 · https://arisu1099.com/
-- Mon–Thu 11:00 AM–9:00 PM, Fri–Sat 11:00 AM–10:00 PM, Sun 11:30 AM–8:00 PM · Google 4.8★ (380+)
-- 컨셉: Arisu(아리수, 한강의 옛 이름) · The Flow of Tradition and Innovation
-
-[이번 목표]
-1. 디자인 방향 확정(안 A Warm Hanji & Indigo 추천)과 홈/메뉴/장바구니/체크아웃 화면 고급화
-2. 메뉴 P01–P10 완성 + 음식 사진 새로 통일감 있게 제작·최적화(WebP)
-3. Chef JK와 동일 수준 체크아웃: 배달(Uber Direct/DoorDash 최저가), Apple Pay/Google Pay, 기사 팁, 쿠폰, 재주문
-4. PWA 설치 유도 → Capacitor iOS/Android 빌드 + 푸시 알림 준비
-
-HANDOFF.md의 "다음 작업" 순서대로 진행 계획부터 정리해 줘.
+- 1170 Woodruff Rd, Greenville, SC 29607 · (864) 286-0505
+- Tue–Fri 11:00 AM–2:30 PM, 5:00–9:00 PM · Sat 11:00 AM–9:00 PM · Sun 11:00 AM–8:30 PM · Mon Closed
+- Google 4.6★ (1.1k+)
+- 테마: Warm Hanji & Earthenware Terracotta (#A05A3C)
+- Worker URL: https://korean-bbq-app.lee83527.workers.dev
 ```
