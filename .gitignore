@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env
+ios/App/Pods/
+android/.gradle/
+android/app/build/
+*.log
+.DS_Store

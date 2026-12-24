@@ -1,0 +1,10 @@
+{
+  "name": "korean-bbq-app",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-09",
+  "keep_vars": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  }
+}

@@ -1,0 +1,74 @@
+// Offline smoke test: syntax + catalog pricing + image integrity + worker routing/CORS/delivery-quote (no network, no secrets).
+import { readdirSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
+
+const roots = ['worker.js', 'functions/api', 'public/js', 'public/data', 'public/sw.js', 'scripts'];
+const files = [];
+for (const r of roots) {
+  if (r.endsWith('.js') || r.endsWith('.mjs')) files.push(r);
+  else for (const f of readdirSync(r)) if (/\.m?js$/.test(f)) files.push(join(r, f));
+}
+for (const f of files) execFileSync(process.execPath, ['--check', f], { stdio: 'inherit' });
+console.log(`✓ syntax OK (${files.length} files)`);
+
+const assert = (cond, msg) => { if (!cond) { console.error('✗', msg); process.exit(1); } };
+
+const { MENU_ITEMS, MENU_CATEGORIES } = await import('../public/data/menu.js');
+const ids = new Set();
+let imageCount = 0;
+for (const it of MENU_ITEMS) {
+  assert(!ids.has(it.id), `duplicate id ${it.id}`);
+  ids.add(it.id);
+  assert(MENU_CATEGORIES.some((c) => c.id === it.category), `bad category ${it.id}`);
+  assert(Number.isInteger(it.cents) && it.cents > 0, `bad price ${it.id}`);
+  if (it.image) {
+    const cleanRel = it.image.replace(/^\.?\//, '');
+    assert(existsSync(join('public', cleanRel)), `missing menu image ${it.image} for ${it.id}`);
+    imageCount++;
+  }
+}
+console.log(`✓ menu OK (${MENU_ITEMS.length} items, ${imageCount} linked images)`);
+
+const { resolveCatalogItem } = await import('../functions/api/_menu-catalog.js');
+const r1 = resolveCatalogItem({ key: 'p04-beef-bulgogi', name: 'x', cents: 1 });
+assert(r1.entry && r1.entry.cents === 2900, 'server must ignore client price');
+assert(resolveCatalogItem({ key: 'p03-soon-tofu__Spicy' }).entry.cents === 1900, 'choice pricing');
+assert(resolveCatalogItem({ key: 'p06-bibimbap__Beef Bulgogi' }).entry.cents === 1800, 'option pricing');
+assert(resolveCatalogItem({ key: 'p06-bibimbap' }).error, 'required priced option enforced');
+assert(resolveCatalogItem({ key: 'p03-soon-tofu__Nuclear' }).error, 'invalid choice rejected');
+assert(resolveCatalogItem({ key: 'nope' }).error, 'unknown item rejected');
+console.log('✓ server pricing OK');
+
+const worker = (await import('../worker.js')).default;
+const env = {};
+const call = (path, init) => worker.fetch(new Request(`https://example.com${path}`, init), env, {});
+let res = await call('/api/square-config');
+let body = await res.json();
+assert(res.status === 200 && body.ok && body.configured === false && body.env === 'sandbox', 'square-config defaults to sandbox');
+assert(body.deliveryProvider === 'simulated' && body.deliveryPrepMinutes === 20, 'delivery defaults to simulation + 20m prep');
+assert(body.deliveryServiceFeeRate === 0.029, '2.9% delivery service fee default');
+
+res = await call('/api/delivery-quote', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ street: '100 N Main St', city: 'Greenville', state: 'SC', zip: '29601', subtotalCents: 3700 })
+});
+body = await res.json();
+assert(res.status === 200 && body.ok && body.simulated === true && body.prepMinutes === 20 && body.quoteToken, 'delivery-quote simulation OK');
+
+res = await call('/api/square-config', { headers: { Origin: 'capacitor://localhost' } });
+assert(res.headers.get('access-control-allow-origin') === 'capacitor://localhost', 'CORS for Capacitor');
+res = await call('/api/square-config', { headers: { Origin: 'https://evil.example' } });
+assert(!res.headers.get('access-control-allow-origin'), 'no CORS for random origins');
+res = await call('/api/pickup-checkout', { method: 'OPTIONS', headers: { Origin: 'capacitor://localhost' } });
+assert(res.status === 204, 'preflight');
+res = await call('/api/pickup-checkout');
+assert(res.status === 405, 'GET checkout → 405');
+res = await call('/api/delivery-checkout');
+assert(res.status === 405, 'GET delivery-checkout → 405');
+res = await call('/api/nope');
+assert(res.status === 404, 'unknown api → 404');
+res = await call('/.well-known/apple-developer-merchantid-domain-association');
+assert(res.status === 404, 'apple pay association empty → 404');
+console.log('✓ worker routing & delivery quote OK');

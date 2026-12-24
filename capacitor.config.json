@@ -1,0 +1,12 @@
+{
+  "appId": "com.koreanbbq.app",
+  "appName": "Korean BBQ",
+  "webDir": "public",
+  "backgroundColor": "#F7F3EB",
+  "ios": {
+    "contentInset": "automatic"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
