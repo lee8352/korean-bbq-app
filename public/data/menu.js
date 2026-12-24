@@ -1,7 +1,7 @@
 /**
  * Korean BBQ (1170 Woodruff Rd, Greenville, SC 29607) — Menu catalog (single source of truth)
  * - Exact prices in cents from the attached in-store menu boards
- * - High-resolution studio photos linked only where they match the dish (no blurry low-res crops)
+ * - 15 unique deduplicated Korean BBQ studio photos cropped from the attached grids
  * - `pins`: [{ label, x, y }] floating photo callout coordinates (%)
  */
 
@@ -33,17 +33,16 @@ const STEW_BANCHAN = [
   'House Banchan'
 ];
 
-const bbqTrayPins = (mainLabel) => [
-  { label: 'House Banchan', x: 50, y: 24 },
-  { label: 'House Soup', x: 81, y: 34 },
-  { label: 'Steamed Rice', x: 20, y: 76 },
-  { label: mainLabel, x: 58, y: 76 }
+const sizzlingPins = (mainLabel) => [
+  { label: mainLabel, x: 50, y: 48 },
+  { label: 'Sizzling Cast-Iron Plate', x: 50, y: 74 }
 ];
 
-const stewTrayPins = (mainLabel) => [
-  { label: 'House Banchan', x: 28, y: 48 },
-  { label: 'Steamed Rice', x: 80, y: 28 },
-  { label: mainLabel, x: 68, y: 70 }
+const lunchBoxPins = (mainLabel, dumplingLabel = 'Japchae & Dumpling') => [
+  { label: dumplingLabel, x: 30, y: 34 },
+  { label: 'Fresh Salad', x: 72, y: 32 },
+  { label: mainLabel, x: 32, y: 66 },
+  { label: 'Steamed Rice', x: 72, y: 66 }
 ];
 
 export const MENU_ITEMS = [
@@ -55,11 +54,11 @@ export const MENU_ITEMS = [
     nameKo: '갈비',
     description: 'Grilled prime beef short ribs marinated in Korean sauce.',
     cents: 2595,
-    image: '/assets/menu/la-galbi.webp',
+    image: '/assets/menu/galbi.webp',
     tags: ['signature', 'popular'],
     spicy: 0,
     included: ['Prime Beef Short Ribs', ...BBQ_BANCHAN],
-    pins: bbqTrayPins('Galbi Short Ribs')
+    pins: sizzlingPins('LA Galbi Short Ribs')
   },
   {
     id: 'bbq-bulgogi',
@@ -68,11 +67,11 @@ export const MENU_ITEMS = [
     nameKo: '불고기',
     description: 'Tender boneless prime beef marinated in Korean sauce.',
     cents: 1695,
-    image: '/assets/menu/beef-bulgogi.webp',
+    image: '/assets/menu/bulgogi.webp',
     tags: ['popular'],
     spicy: 0,
     included: ['Marinated Prime Beef', ...BBQ_BANCHAN],
-    pins: bbqTrayPins('Beef Bulgogi')
+    pins: sizzlingPins('Beef Bulgogi & Veggies')
   },
   {
     id: 'bbq-maewoon-bulgogi',
@@ -92,11 +91,11 @@ export const MENU_ITEMS = [
     nameKo: '돼지불고기',
     description: 'Pork marinated in spicy Korean sauce.',
     cents: 1595,
-    image: '/assets/menu/spicy-pork.webp',
+    image: '/assets/menu/dweji-bulgogi.webp',
     tags: ['popular'],
     spicy: 2,
     included: ['Spicy Marinated Pork', ...BBQ_BANCHAN],
-    pins: bbqTrayPins('Dweji Bulgogi')
+    pins: sizzlingPins('Spicy Marinated Pork')
   },
   {
     id: 'bbq-chicken-bulgogi',
@@ -105,14 +104,9 @@ export const MENU_ITEMS = [
     nameKo: '닭불고기',
     description: 'Chicken marinated in spicy Korean sauce.',
     cents: 1595,
-    image: '/assets/menu/chicken-bulgogi.webp',
     tags: ['popular'],
     spicy: 1,
-    included: ['Spicy Marinated Chicken', 'Onions & Scallions', 'House Banchan'],
-    pins: [
-      { label: 'Wok-Seared Veggies', x: 50, y: 28 },
-      { label: 'Chicken Bulgogi', x: 50, y: 58 }
-    ]
+    included: ['Spicy Marinated Chicken', 'Onions & Scallions', 'House Banchan']
   },
   {
     id: 'bbq-shrimp-bulgogi',
@@ -143,9 +137,11 @@ export const MENU_ITEMS = [
     nameKo: '치킨테리야키',
     description: 'Chicken grilled in teriyaki sauce.',
     cents: 1650,
+    image: '/assets/menu/chicken-teriyaki.webp',
     tags: [],
     spicy: 0,
-    included: ['Grilled Teriyaki Chicken', ...BBQ_BANCHAN]
+    included: ['Grilled Teriyaki Chicken', ...BBQ_BANCHAN],
+    pins: sizzlingPins('Grilled Teriyaki Chicken')
   },
   {
     id: 'bbq-chicken',
@@ -167,9 +163,14 @@ export const MENU_ITEMS = [
     nameKo: '갈비탕',
     description: 'Prime beef short rib soup.',
     cents: 1650,
+    image: '/assets/menu/galbi-tang.webp',
     tags: [],
     spicy: 0,
-    included: ['Prime Beef Short Rib Soup', ...STEW_BANCHAN]
+    included: ['Prime Beef Short Rib Soup', ...STEW_BANCHAN],
+    pins: [
+      { label: 'Prime Beef Short Rib Broth', x: 50, y: 48 },
+      { label: 'Hot Stone Bowl', x: 50, y: 78 }
+    ]
   },
   {
     id: 'soup-ugeogi-galbi-tang',
@@ -178,14 +179,9 @@ export const MENU_ITEMS = [
     nameKo: '우거지갈비탕',
     description: 'Prime beef short rib soup with cabbage.',
     cents: 1650,
-    image: '/assets/menu/cabbage-kukbap.webp',
     tags: [],
     spicy: 0,
-    included: ['Beef Short Rib & Cabbage Soup', 'Savory Broth', ...STEW_BANCHAN],
-    pins: [
-      { label: 'Napa Cabbage & Short Rib', x: 50, y: 36 },
-      { label: 'Savory Simmered Broth', x: 50, y: 64 }
-    ]
+    included: ['Beef Short Rib & Cabbage Soup', 'Savory Broth', ...STEW_BANCHAN]
   },
   {
     id: 'soup-yukgejang',
@@ -194,11 +190,9 @@ export const MENU_ITEMS = [
     nameKo: '육개장',
     description: 'Spicy soup with shredded beef and vegetables.',
     cents: 1550,
-    image: '/assets/menu/spicy-beef-soup.webp',
     tags: ['popular'],
     spicy: 2,
-    included: ['Spicy Shredded Beef Soup', 'Vegetables', ...STEW_BANCHAN],
-    pins: stewTrayPins('Yukgejang')
+    included: ['Spicy Shredded Beef Soup', 'Vegetables', ...STEW_BANCHAN]
   },
   {
     id: 'soup-gamja-tang',
@@ -207,9 +201,15 @@ export const MENU_ITEMS = [
     nameKo: '감자탕',
     description: 'Pork rib soup with potatoes and vegetables.',
     cents: 1595,
+    image: '/assets/menu/gamja-tang.webp',
     tags: [],
     spicy: 1,
-    included: ['Pork Rib Soup', 'Potatoes & Vegetables', ...STEW_BANCHAN]
+    included: ['Pork Rib Soup', 'Potatoes & Vegetables', ...STEW_BANCHAN],
+    pins: [
+      { label: 'Enoki & Scallions', x: 60, y: 26 },
+      { label: 'Pork Rib & Potato', x: 44, y: 48 },
+      { label: 'Hot Stone Bowl', x: 50, y: 78 }
+    ]
   },
   {
     id: 'soup-gamja-jeongol',
@@ -268,7 +268,10 @@ export const MENU_ITEMS = [
       'Pork · Spicy (4–5)'
     ],
     included: ['Silken Soft Tofu Stew', 'Seafood or Pork', ...STEW_BANCHAN],
-    pins: stewTrayPins('Soon Tofu')
+    pins: [
+      { label: 'Silken Soft Tofu Stew', x: 50, y: 50 },
+      { label: 'Hot Stone Bowl', x: 50, y: 78 }
+    ]
   },
   {
     id: 'soup-kimchee-jjige',
@@ -277,11 +280,9 @@ export const MENU_ITEMS = [
     nameKo: '김치찌개',
     description: 'Kimchee and sliced pork soup.',
     cents: 1295,
-    image: '/assets/menu/kimchi-jjigae.webp',
     tags: [],
     spicy: 2,
-    included: ['Kimchee & Sliced Pork Stew', 'Tofu', ...STEW_BANCHAN],
-    pins: stewTrayPins('Kimchee Jjige')
+    included: ['Kimchee & Sliced Pork Stew', 'Tofu', ...STEW_BANCHAN]
   },
   {
     id: 'soup-dwenjang-jjige',
@@ -314,15 +315,15 @@ export const MENU_ITEMS = [
     nameKo: '돌솥비빔밥',
     description: 'Shredded beef, vegetables and fried egg on rice with spicy sauce in hot stoneware.',
     cents: 1350,
-    image: '/assets/menu/bibimbap.webp',
+    image: '/assets/menu/dolsot-bibimbab.webp',
     tags: ['popular'],
     spicy: 1,
     included: ['Hot Stoneware Bowl', 'Shredded Beef & Veggies', 'Fried Egg', 'Spicy Sauce'],
     pins: [
       { label: 'Seasoned Veggies', x: 54, y: 24 },
-      { label: 'Shredded Beef', x: 26, y: 48 },
-      { label: 'Fried Egg', x: 54, y: 50 },
-      { label: 'Hot Stone Bowl', x: 50, y: 78 }
+      { label: 'Beef Bulgogi', x: 28, y: 42 },
+      { label: 'Fried Egg', x: 48, y: 50 },
+      { label: 'Hot Stone Bowl', x: 50, y: 80 }
     ]
   },
   {
@@ -343,9 +344,14 @@ export const MENU_ITEMS = [
     nameKo: '해물파전',
     description: 'Seafood and vegetable pancake.',
     cents: 1650,
+    image: '/assets/menu/haemool-pajeon.webp',
     tags: ['popular'],
     spicy: 0,
-    included: ['Crispy Seafood Pancake', 'Green Onions & Veggies', 'Soy Dipping Sauce']
+    included: ['Crispy Seafood Pancake', 'Green Onions & Veggies', 'Soy Dipping Sauce'],
+    pins: [
+      { label: 'Seafood & Scallion Pancake', x: 44, y: 48 },
+      { label: 'Soy Dipping Sauce', x: 84, y: 78 }
+    ]
   },
   {
     id: 'classic-kimchee-jeon',
@@ -376,9 +382,14 @@ export const MENU_ITEMS = [
     nameKo: '짬뽕',
     description: 'Seafood and vegetable spicy soup with noodles.',
     cents: 1415,
+    image: '/assets/menu/jjambong.webp',
     tags: ['popular'],
     spicy: 2,
-    included: ['Spicy Seafood Broth', 'Fresh Noodles & Vegetables']
+    included: ['Spicy Seafood Broth', 'Fresh Noodles & Vegetables'],
+    pins: [
+      { label: 'Spicy Seafood Broth', x: 62, y: 34 },
+      { label: 'Shrimp & Mussel', x: 46, y: 52 }
+    ]
   },
   {
     id: 'classic-ddukbokki',
@@ -387,13 +398,13 @@ export const MENU_ITEMS = [
     nameKo: '떡볶이',
     description: 'Rice cake and vegetables simmered in spicy sauce.',
     cents: 1295,
-    image: '/assets/menu/tteokbokki.webp',
+    image: '/assets/menu/ddukbokki.webp',
     tags: [],
     spicy: 2,
     included: ['Chewy Rice Cakes', 'Vegetables', 'Spicy Gochujang Sauce'],
     pins: [
-      { label: 'Rice Cakes & Veggies', x: 50, y: 50 },
-      { label: 'Spicy Korean Sauce', x: 50, y: 74 }
+      { label: 'Rice Cakes & Fish Cake', x: 50, y: 48 },
+      { label: 'Spicy Korean Sauce', x: 50, y: 72 }
     ]
   },
   {
@@ -403,8 +414,14 @@ export const MENU_ITEMS = [
     nameKo: '김치볶음밥',
     description: 'Fried rice with kimchee.',
     cents: 1345,
+    image: '/assets/menu/kimchee-bokeumbab.webp',
     tags: [],
-    spicy: 1
+    spicy: 1,
+    included: ['Kimchee Fried Rice', 'Fried Egg'],
+    pins: [
+      { label: 'Fried Egg', x: 50, y: 44 },
+      { label: 'Kimchee Fried Rice', x: 50, y: 70 }
+    ]
   },
   {
     id: 'classic-yachae-bokeumbab',
@@ -434,14 +451,9 @@ export const MENU_ITEMS = [
     nameKo: '잡채밥',
     description: 'Clear noodles stir fried with vegetables and beef over rice.',
     cents: 1495,
-    image: '/assets/menu/japchae.webp',
     tags: [],
     spicy: 0,
-    included: ['Sweet Potato Glass Noodles', 'Beef & Vegetables', 'Steamed Rice'],
-    pins: [
-      { label: 'Glass Noodles & Beef', x: 50, y: 38 },
-      { label: 'Bell Peppers & Veggies', x: 50, y: 68 }
-    ]
+    included: ['Sweet Potato Glass Noodles', 'Beef & Vegetables', 'Steamed Rice']
   },
   {
     id: 'classic-gimbab',
@@ -460,14 +472,9 @@ export const MENU_ITEMS = [
     nameKo: '튀김만두',
     description: 'Deep fried potstickers (8 pieces).',
     cents: 895,
-    image: '/assets/menu/mandoo.webp',
     tags: ['popular'],
     spicy: 0,
-    included: ['8pc Deep-Fried Potstickers', 'House Soy Dip'],
-    pins: [
-      { label: 'Crispy Tuigim Mandoo', x: 37, y: 52 },
-      { label: 'House Soy Dip', x: 75, y: 52 }
-    ]
+    included: ['8pc Deep-Fried Potstickers', 'House Soy Dip']
   },
 
   // ── LUNCH: Lunch Box Specials (Tue–Fri 11:00am–2:30pm) ───────────
@@ -478,8 +485,11 @@ export const MENU_ITEMS = [
     nameKo: '갈비박스',
     description: 'Tue–Fri 11:00am–2:30pm. Grilled prime beef short ribs marinated in Korean sauce.',
     cents: 1450,
+    image: '/assets/menu/lunch-galbi.webp',
     tags: ['popular'],
-    spicy: 0
+    spicy: 0,
+    included: ['Galbi', 'White Rice', 'Salad', 'Japchae', 'Fried Dumpling'],
+    pins: lunchBoxPins('Galbi Short Ribs')
   },
   {
     id: 'lunch-bulgogi',
@@ -488,8 +498,11 @@ export const MENU_ITEMS = [
     nameKo: '불고기박스',
     description: 'Tue–Fri 11:00am–2:30pm. Tender boneless prime beef marinated in Korean sauce.',
     cents: 1050,
+    image: '/assets/menu/lunch-bulgogi.webp',
     tags: ['popular'],
-    spicy: 0
+    spicy: 0,
+    included: ['Beef Bulgogi', 'White Rice', 'Salad', 'Japchae', 'Fried Dumpling'],
+    pins: lunchBoxPins('Beef Bulgogi')
   },
   {
     id: 'lunch-maewoon-bulgogi',
@@ -528,8 +541,11 @@ export const MENU_ITEMS = [
     nameKo: '새우불고기박스',
     description: 'Tue–Fri 11:00am–2:30pm. Shrimp marinated in spicy Korean sauce.',
     cents: 1095,
+    image: '/assets/menu/lunch-shrimp-bulgogi.webp',
     tags: [],
-    spicy: 1
+    spicy: 1,
+    included: ['Shrimp Bulgogi', 'White Rice', 'Salad', 'Japchae', 'Fried Dumplings'],
+    pins: lunchBoxPins('Shrimp Bulgogi', 'Japchae & Dumplings')
   },
   {
     id: 'lunch-shrimp-teriyaki',
