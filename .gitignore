@@ -1,7 +1,11 @@
 node_modules/
 .wrangler/
 .dev.vars
+.dev.vars.*
 .env
+.env.*
+!.env.demo.example
+*.secrets.json
 ios/App/Pods/
 android/.gradle/
 android/app/build/
