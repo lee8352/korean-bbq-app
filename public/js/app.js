@@ -683,7 +683,7 @@ function openDeliveryDetailsSheet() {
 
   $sheetRoot.onclick = async (e) => {
     const t = e.target;
-    if (t.matches('[data-close]') || t.closest('[data-close]')) return closeSheet();
+    if (t.matches('[data-close]')) return closeSheet();
 
     if (t.closest('[data-dd-edit-addr]')) {
       editingAddr = true;
@@ -823,15 +823,8 @@ function renderTrayFulfillmentHtml() {
     let quoteHtml = '';
     if (f.addressWarning) {
       quoteHtml = `<div class="notice error">${esc(f.addressWarning)}</div>`;
-    } else if (f.quoteLoading) {
-      quoteHtml = `<div class="quote-pill"><span>Finding lowest courier rate…</span></div>`;
     } else if (f.quoteError) {
       quoteHtml = `<div class="notice error">${esc(f.quoteError)}</div>`;
-    } else if (f.quote) {
-      quoteHtml = `<div class="quote-pill is-ready">
-        <span><strong>${esc(formatProviderName(f.quote.provider))}</strong> · ~${esc(f.quote.etaMinutes)}–${esc(f.quote.etaMinutes + 10)} min</span>
-        <strong>${money(f.quote.feeCents)}</strong>
-      </div>`;
     }
 
     bodyHtml = `<div class="dd-summary-card" data-open-delivery-details role="button" tabindex="0" aria-label="Edit delivery details">
@@ -854,7 +847,6 @@ function renderTrayFulfillmentHtml() {
 
 function renderTrayBody({ compact = false } = {}) {
   const taxRate = state.squareConfig && Number.isFinite(state.squareConfig.taxRate) ? state.squareConfig.taxRate : 0.08;
-  const serviceFeeRate = state.squareConfig && Number.isFinite(state.squareConfig.deliveryServiceFeeRate) ? state.squareConfig.deliveryServiceFeeRate : 0.029;
   const count = cartCount();
 
   if (cart.lines.length === 0) {
@@ -872,9 +864,7 @@ function renderTrayBody({ compact = false } = {}) {
   const isDelivery = f.mode === 'DELIVERY';
   const sub = cartSubtotalCents();
   const tax = Math.round(sub * taxRate);
-  const deliveryFee = isDelivery && f.quote ? f.quote.feeCents : 0;
-  const deliveryServiceFee = isDelivery ? Math.round(deliveryFee * serviceFeeRate) : 0;
-  const estTotal = sub + tax + deliveryFee + deliveryServiceFee;
+  const estTotal = sub + tax;
   const blocked = isDelivery && (!f.quote || f.quoteLoading);
 
   const lines = cart.lines.map((l) => `<div class="cart-line">
@@ -904,13 +894,12 @@ function renderTrayBody({ compact = false } = {}) {
     <div class="totals">
       <div><span>Subtotal</span><span>${money(sub)}</span></div>
       <div><span>Tax</span><span>${money(tax)}</span></div>
-      ${isDelivery ? `<div><span>Delivery fee</span><span>${f.quote ? money(deliveryFee) : '—'}</span></div>` : ''}
-      ${isDelivery && f.quote ? `<div><span>Delivery service fee</span><span>${money(deliveryServiceFee)}</span></div>` : ''}
-      <div class="grand"><span>Total</span><span>${money(estTotal)}</span></div>
+      ${isDelivery ? '<div><span>Delivery fee</span><span style="color:var(--muted);font-size:12.5px">Shown at checkout</span></div>' : ''}
+      <div class="grand"><span>${isDelivery ? 'Est. Subtotal + Tax' : 'Total'}</span><span>${money(estTotal)}</span></div>
     </div>
 
     <button type="button" class="btn btn-primary btn-block" data-checkout ${blocked ? 'disabled' : ''}>
-      ${blocked ? (f.quoteLoading ? 'Calculating Delivery…' : 'Enter Delivery Address') : `Checkout · ${money(estTotal)}`}
+      ${blocked ? (f.quoteLoading ? 'Loading Checkout…' : 'Enter Delivery Address') : 'Checkout'}
     </button>
   </div>`;
 }

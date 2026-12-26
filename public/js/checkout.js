@@ -282,11 +282,6 @@ export async function openCheckout({ root, squareConfig, initialPromoCode = '', 
         <input id="co-email" type="email" autocomplete="email" value="${esc(saved.email || '')}" />
       </label>
 
-      ${isDelivery ? `<label class="field">
-        <span>Apt / Suite / Gate</span>
-        <input id="co-apt" autocomplete="address-line2" placeholder="Unit #, building, gate code…" value="${esc(addr.apt || '')}" />
-      </label>` : ''}
-
       <label class="field">
         <span>${isDelivery ? 'Kitchen & Drop-off Note' : 'Kitchen Note'}</span>
         <textarea id="co-note" rows="2" maxlength="300" placeholder="Allergies, utensils, leave at door…"></textarea>
