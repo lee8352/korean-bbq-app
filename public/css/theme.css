@@ -1914,3 +1914,282 @@ a:hover { text-decoration: underline; }
     box-shadow: 6px 6px 0 var(--ink);
   }
 }
+
+/* ════════════════════════════════════════════════════════════════
+ * INSTACART-STYLE DELIVERY DETAILS UI (v17)
+ * ════════════════════════════════════════════════════════════════ */
+.dd-summary-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.dd-summary-card:hover {
+  background: #FFF9EE;
+  border-color: var(--accent);
+}
+.dd-summary-copy {
+  min-width: 0;
+  flex: 1;
+}
+.dd-summary-copy strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dd-summary-copy small {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dd-pill-btn {
+  flex: none;
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 6px 13px;
+  border-radius: 999px;
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+}
+.dd-pill-btn:hover {
+  background: var(--gold-soft);
+}
+.dd-pill-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.dd-sheet {
+  padding-top: 14px;
+}
+.dd-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.dd-header h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.dd-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+.dd-header-spacer {
+  width: 34px;
+  height: 34px;
+}
+
+.dd-map-card {
+  position: relative;
+  width: 100%;
+  height: 158px;
+  border-radius: 14px;
+  border: 2px solid var(--ink);
+  overflow: hidden;
+  background: #EDE7DA;
+  margin-bottom: 14px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.dd-map-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.dd-map-fallback {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: #EFECE5;
+  background-image:
+    linear-gradient(to right, rgba(27, 42, 74, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(27, 42, 74, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.dd-map-pin-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: #111111;
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+.dd-map-hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  background: rgba(255, 253, 247, 0.92);
+  border: 1px solid var(--line);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.dd-section {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.dd-section:last-of-type {
+  border-bottom: 0;
+}
+.dd-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.dd-opt {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.dd-addr-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dd-addr-copy strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.dd-addr-copy small {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+.dd-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dd-input,
+.dd-select {
+  width: 100%;
+  padding: 11px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  outline: none;
+}
+.dd-input:focus,
+.dd-select:focus {
+  border-color: var(--accent);
+}
+
+.dd-photo-empty-row,
+.dd-photo-preview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dd-photo-copy {
+  flex: 1;
+  min-width: 0;
+}
+.dd-photo-copy strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.dd-photo-copy small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+.dd-photo-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1.5px solid var(--ink);
+  flex: none;
+}
+.dd-photo-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex: none;
+}
+.dd-link-danger {
+  border: 0;
+  background: none;
+  color: var(--danger);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 4px;
+}
+
+.dd-method-pills {
+  display: flex;
+  gap: 8px;
+}
+.dd-method-pill {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 800;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.dd-method-pill.is-active {
+  background: #111111;
+  border-color: #111111;
+  color: #FFFFFF;
+}
+
+.dd-done-btn {
+  margin-top: 14px;
+  padding: 14px 18px;
+  font-size: 15px;
+}

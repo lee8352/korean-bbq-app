@@ -4,23 +4,40 @@ import { onRequestPost as handleDeliveryQuote } from './functions/api/delivery-q
 import { onRequestPost as handleDeliveryCheckout } from './functions/api/delivery-checkout.js';
 import { onRequestPost as handleAddressAutocomplete } from './functions/api/address-autocomplete.js';
 import { onRequestPost as handlePromoValidate } from './functions/api/promo-validate.js';
+import { onRequestGet as handleMapsStatic } from './functions/api/maps-static.js';
 import { APPLE_PAY_DOMAIN_ASSOCIATION } from './functions/api/_apple-pay-domain.js';
 
 /**
  * Korean BBQ — Cloudflare Worker entry
- * - /api/*  : Square checkout, delivery quote (Uber Direct / DoorDash Drive), Places autocomplete, promo codes
+ * - /api/*  : Square checkout, delivery quote (Uber Direct / DoorDash Drive), Places autocomplete, Maps Static proxy, promo codes
  * - static  : PWA shell from ./public (ASSETS binding)
  * - CORS    : allows the Capacitor native shells (capacitor://localhost, https://localhost)
  *             plus any extra origins listed in env.ALLOWED_ORIGINS (comma-separated).
  */
 
+async function handlePlaceDetailsAlias(context) {
+  let body = {};
+  try {
+    body = await context.request.json();
+  } catch (err) {}
+  const nextReq = new Request(context.request.url, {
+    method: 'POST',
+    headers: context.request.headers,
+    body: JSON.stringify({ ...body, action: 'details' })
+  });
+  return handleAddressAutocomplete({ ...context, request: nextReq });
+}
+
 const API_ROUTES = {
   '/api/square-config': { GET: handleSquareConfig },
   '/api/address-autocomplete': { POST: handleAddressAutocomplete },
+  '/api/places/details': { POST: handlePlaceDetailsAlias },
+  '/api/maps/static': { GET: handleMapsStatic },
   '/api/promo-validate': { POST: handlePromoValidate },
   '/api/delivery-quote': { POST: handleDeliveryQuote },
   '/api/pickup-checkout': { POST: handlePickupCheckout },
-  '/api/delivery-checkout': { POST: handleDeliveryCheckout }
+  '/api/delivery-checkout': { POST: handleDeliveryCheckout },
+  '/api/delivery/create': { POST: handleDeliveryCheckout }
 };
 
 const NATIVE_APP_ORIGINS = ['capacitor://localhost', 'https://localhost', 'http://localhost', 'ionic://localhost'];

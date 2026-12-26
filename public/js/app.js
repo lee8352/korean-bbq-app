@@ -15,7 +15,9 @@ import {
   cartKeyFor,
   loadCustomerProfile,
   saveCustomerProfile,
-  loadOrders
+  loadOrders,
+  persistDeliveryDetailsKeys,
+  loadDeliveryDetailsKeys
 } from './cart.js';
 import { openCheckout, formatProviderName, openReceiptModal } from './checkout.js';
 import { esc, money } from './util.js';
@@ -30,6 +32,7 @@ const $pwaBanner = document.getElementById('pwa-banner');
 
 const savedProfile = loadCustomerProfile();
 const savedAddr = (savedProfile && savedProfile.address) || {};
+const savedDetails = loadDeliveryDetailsKeys();
 const hasSavedCompleteAddr = Boolean(
   savedAddr.street && savedAddr.city && /^[A-Z]{2}$/.test(savedAddr.state || '') && /^\d{5}$/.test(savedAddr.zip || '')
 );
@@ -51,6 +54,9 @@ async function postJson(path, body) {
   return res.json().catch(() => ({ ok: false, error: 'Unexpected server response.' }));
 }
 
+const initLat = Number.isFinite(savedAddr.lat) ? savedAddr.lat : savedDetails.deliveryLat;
+const initLng = Number.isFinite(savedAddr.lng) ? savedAddr.lng : savedDetails.deliveryLng;
+
 const state = {
   tab: 'menu',
   activeCategory: MENU_CATEGORIES[0].id,
@@ -68,11 +74,16 @@ const state = {
       city: savedAddr.city || 'Greenville',
       state: savedAddr.state || 'SC',
       zip: savedAddr.zip || '',
-      lat: Number.isFinite(savedAddr.lat) ? savedAddr.lat : null,
-      lng: Number.isFinite(savedAddr.lng) ? savedAddr.lng : null,
+      lat: Number.isFinite(initLat) ? initLat : null,
+      lng: Number.isFinite(initLng) ? initLng : null,
       placeId: savedAddr.placeId || '',
       verified: Boolean(savedAddr.verified && hasSavedCompleteAddr),
-      formattedAddress: savedAddr.formattedAddress || ''
+      formattedAddress: savedAddr.formattedAddress || '',
+      addressType: savedAddr.addressType || savedDetails.addressType || 'House',
+      gateCode: savedAddr.gateCode !== undefined ? savedAddr.gateCode : savedDetails.gateCode,
+      dropoffMethod: (savedAddr.dropoffMethod || savedDetails.dropoffMethod) === 'Hand to me' ? 'Hand to me' : 'Leave at door',
+      deliveryInstructions: savedAddr.deliveryInstructions !== undefined ? savedAddr.deliveryInstructions : savedDetails.deliveryInstructions,
+      deliveryPhotoDataUrl: savedDetails.deliveryPhotoDataUrl || savedAddr.deliveryPhotoDataUrl || ''
     },
     quote: null,
     quoteLoading: false,
@@ -397,11 +408,407 @@ function itemCard(it) {
   </article>`;
 }
 
+function buildStaticMapUrl(addr) {
+  const qs = new URLSearchParams();
+  const full = addr.formattedAddress || [addr.street, addr.city, addr.state, addr.zip].filter(Boolean).join(', ');
+  if (full) qs.set('address', full);
+  if (Number.isFinite(addr.lat) && Number.isFinite(addr.lng)) {
+    qs.set('lat', String(addr.lat));
+    qs.set('lng', String(addr.lng));
+  }
+  return apiUrl(`/api/maps/static?${qs.toString()}`);
+}
+
+function buildDeliverySummaryLine(a) {
+  const cityState = [a.city, a.state].filter(Boolean).join(', ');
+  const parts = [];
+  if (cityState) parts.push(cityState);
+  parts.push(a.addressType || 'House');
+  parts.push(a.dropoffMethod === 'Hand to me' ? 'Hand to me' : 'Leave at door');
+  if (a.gateCode) parts.push(`Gate #${a.gateCode}`);
+  return parts.join(' · ');
+}
+
+function compressPhotoFileToDataUrl(file, maxSide = 720, quality = 0.78) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read image file.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image file.'));
+      img.onload = () => {
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function openDeliveryDetailsSheet() {
+  const f = state.fulfillment;
+  const origAddrKey = `${f.address.street}|${f.address.city}|${f.address.state}|${f.address.zip}|${f.address.lat}|${f.address.lng}`;
+  const draft = {
+    street: f.address.street || '',
+    apt: f.address.apt || '',
+    city: f.address.city || 'Greenville',
+    state: f.address.state || 'SC',
+    zip: f.address.zip || '',
+    lat: Number.isFinite(f.address.lat) ? f.address.lat : null,
+    lng: Number.isFinite(f.address.lng) ? f.address.lng : null,
+    placeId: f.address.placeId || '',
+    verified: Boolean(f.address.verified),
+    formattedAddress: f.address.formattedAddress || '',
+    addressType: f.address.addressType || 'House',
+    gateCode: f.address.gateCode || '',
+    dropoffMethod: f.address.dropoffMethod === 'Hand to me' ? 'Hand to me' : 'Leave at door',
+    deliveryInstructions: f.address.deliveryInstructions || '',
+    deliveryPhotoDataUrl: f.address.deliveryPhotoDataUrl || ''
+  };
+
+  let editingAddr = !draft.street;
+  let acSuggestions = [];
+  let acTimer = null;
+  let sheetSessionToken = makeUuid();
+  let mapFailed = false;
+
+  const pinSvg = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 10.5L12 3l9 7.5" />
+    <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+  </svg>`;
+
+  const renderMapInner = () => {
+    const hasLocation = Boolean(draft.street || (Number.isFinite(draft.lat) && Number.isFinite(draft.lng)));
+    if (!hasLocation || mapFailed) {
+      return `<div class="dd-map-fallback">
+        <div class="dd-map-pin-wrap">${pinSvg}</div>
+        <span class="dd-map-hint">${hasLocation ? 'Enable Maps Static API for live Google Map' : 'Search your address to preview map'}</span>
+      </div>`;
+    }
+    const src = buildStaticMapUrl(draft);
+    return `<img class="dd-map-img" src="${esc(src)}" alt="Delivery map preview" />`;
+  };
+
+  const wireMapError = () => {
+    const img = $sheetRoot.querySelector('.dd-map-img');
+    if (img) {
+      img.addEventListener('error', () => {
+        mapFailed = true;
+        const mapBox = $sheetRoot.querySelector('#dd-map-card');
+        if (mapBox) mapBox.innerHTML = renderMapInner();
+      });
+    }
+  };
+
+  const renderPhotoRow = () => {
+    if (draft.deliveryPhotoDataUrl) {
+      return `<div class="dd-photo-preview-row">
+        <img src="${esc(draft.deliveryPhotoDataUrl)}" alt="Delivery area preview" class="dd-photo-thumb" />
+        <div class="dd-photo-copy">
+          <strong>Delivery area photo saved</strong>
+          <small>Saved locally for reference (demo preview).</small>
+        </div>
+        <div class="dd-photo-actions">
+          <button type="button" class="dd-pill-btn" data-dd-add-photo>Change</button>
+          <button type="button" class="dd-link-danger" data-dd-remove-photo>Remove</button>
+        </div>
+      </div>`;
+    }
+    return `<div class="dd-photo-empty-row">
+      <div class="dd-photo-copy">
+        <strong>Delivery Area</strong>
+        <small>Add a photo for your shopper</small>
+      </div>
+      <button type="button" class="dd-pill-btn" data-dd-add-photo>Add photo</button>
+    </div>`;
+  };
+
+  const renderAddressBlock = () => {
+    const mainLine = draft.street || 'No address selected';
+    const subLine = [draft.city, draft.state, draft.zip].filter(Boolean).join(', ');
+    if (editingAddr) {
+      return `<div class="dd-addr-edit">
+        <div class="ac-wrap">
+          <label class="dd-label" for="dd-street-input">Search street address</label>
+          <div class="dd-search-row">
+            <input id="dd-street-input" class="dd-input" autocomplete="street-address" placeholder="Enter your delivery address…" value="${esc(draft.street)}" />
+            ${draft.street ? '<button type="button" class="dd-pill-btn" data-dd-cancel-addr>Cancel</button>' : ''}
+          </div>
+          <div id="dd-ac-list" class="ac-list" hidden></div>
+        </div>
+      </div>`;
+    }
+    return `<div class="dd-addr-row">
+      <div class="dd-addr-copy">
+        <strong>${esc(mainLine)}</strong>
+        <small>${esc(subLine || 'Tap Change to verify address')}</small>
+      </div>
+      <button type="button" class="dd-pill-btn" data-dd-edit-addr>Change</button>
+    </div>`;
+  };
+
+  const renderSheet = () => {
+    const isLeave = draft.dropoffMethod !== 'Hand to me';
+    $sheetRoot.innerHTML = `<div class="sheet-backdrop" data-close>
+      <div class="sheet dd-sheet" role="dialog" aria-modal="true" aria-label="Delivery details">
+        <div class="dd-header">
+          <button type="button" class="dd-close-btn" data-close aria-label="Close">×</button>
+          <h2>Delivery details</h2>
+          <span class="dd-header-spacer" aria-hidden="true"></span>
+        </div>
+
+        <div id="dd-map-card" class="dd-map-card">${renderMapInner()}</div>
+
+        <div id="dd-addr-slot" class="dd-section">${renderAddressBlock()}</div>
+
+        <div class="dd-section">
+          <label class="dd-label" for="dd-address-type">Address type</label>
+          <select id="dd-address-type" class="dd-select">
+            ${['House', 'Apartment', 'Business', 'Hotel', 'Other'].map((t) => `<option value="${t}" ${draft.addressType === t ? 'selected' : ''}>${t}</option>`).join('')}
+          </select>
+        </div>
+
+        <div class="dd-section">
+          <label class="dd-label" for="dd-gate-code">Gate code <span class="dd-opt">(optional)</span></label>
+          <input id="dd-gate-code" class="dd-input" placeholder="e.g. #1234" maxlength="32" value="${esc(draft.gateCode)}" />
+        </div>
+
+        <div class="dd-section" id="dd-photo-slot">
+          ${renderPhotoRow()}
+          <input id="dd-photo-input" type="file" accept="image/*" hidden />
+        </div>
+
+        <div class="dd-section">
+          <div class="dd-label">Delivery instructions</div>
+          <div class="dd-method-pills" role="tablist" aria-label="Drop-off preference">
+            <button type="button" class="dd-method-pill ${isLeave ? 'is-active' : ''}" data-dd-method="Leave at door">Leave at door</button>
+            <button type="button" class="dd-method-pill ${!isLeave ? 'is-active' : ''}" data-dd-method="Hand to me">Hand to me</button>
+          </div>
+          <label class="dd-label" for="dd-extra-instr" style="margin-top:10px">Additional instructions <span class="dd-opt">(optional)</span></label>
+          <input id="dd-extra-instr" class="dd-input" maxlength="200" placeholder="Ring doorbell, side porch, leave by black mat…" value="${esc(draft.deliveryInstructions)}" />
+        </div>
+
+        <div id="dd-err-slot"></div>
+
+        <button type="button" class="btn btn-primary btn-block dd-done-btn" data-dd-done>Done</button>
+      </div>
+    </div>`;
+
+    wireMapError();
+    wireSheetInputs();
+  };
+
+  const renderAcList = () => {
+    const list = $sheetRoot.querySelector('#dd-ac-list');
+    if (!list) return;
+    if (!acSuggestions.length) {
+      list.hidden = true;
+      list.innerHTML = '';
+      return;
+    }
+    list.hidden = false;
+    list.innerHTML = acSuggestions.map((s, idx) => {
+      const mi = Number.isFinite(s.distanceMeters) ? `${(s.distanceMeters / 1609.34).toFixed(1)} mi` : '';
+      return `<button type="button" class="ac-item" data-dd-ac-idx="${idx}">
+        <span>
+          <strong>${esc(s.mainText || s.fullText)}</strong>
+          ${s.secondaryText ? `<small>${esc(s.secondaryText)}</small>` : ''}
+        </span>
+        ${mi ? `<span class="ac-dist">${esc(mi)}</span>` : ''}
+      </button>`;
+    }).join('');
+  };
+
+  const wireSheetInputs = () => {
+    const streetInp = $sheetRoot.querySelector('#dd-street-input');
+    if (streetInp) {
+      streetInp.addEventListener('input', () => {
+        draft.street = streetInp.value.trim();
+        if (acTimer) clearTimeout(acTimer);
+        const q = streetInp.value.trim();
+        if (q.length < 3) {
+          acSuggestions = [];
+          return renderAcList();
+        }
+        acTimer = setTimeout(async () => {
+          const data = await postJson('/api/address-autocomplete', {
+            action: 'suggest',
+            input: q,
+            sessionToken: sheetSessionToken
+          });
+          acSuggestions = (data && data.ok && Array.isArray(data.suggestions)) ? data.suggestions : [];
+          renderAcList();
+        }, 200);
+      });
+    }
+
+    const typeSel = $sheetRoot.querySelector('#dd-address-type');
+    if (typeSel) typeSel.addEventListener('change', () => { draft.addressType = typeSel.value; });
+
+    const gateInp = $sheetRoot.querySelector('#dd-gate-code');
+    if (gateInp) gateInp.addEventListener('input', () => { draft.gateCode = gateInp.value.trim(); });
+
+    const extraInp = $sheetRoot.querySelector('#dd-extra-instr');
+    if (extraInp) extraInp.addEventListener('input', () => { draft.deliveryInstructions = extraInp.value; });
+
+    const photoInp = $sheetRoot.querySelector('#dd-photo-input');
+    if (photoInp) {
+      photoInp.addEventListener('change', async () => {
+        const file = photoInp.files && photoInp.files[0];
+        if (!file) return;
+        try {
+          draft.deliveryPhotoDataUrl = await compressPhotoFileToDataUrl(file);
+          const slot = $sheetRoot.querySelector('#dd-photo-slot');
+          if (slot) {
+            slot.innerHTML = `${renderPhotoRow()}<input id="dd-photo-input" type="file" accept="image/*" hidden />`;
+            wireSheetInputs();
+          }
+        } catch (err) {
+          const errSlot = $sheetRoot.querySelector('#dd-err-slot');
+          if (errSlot) errSlot.innerHTML = `<div class="notice error">${esc(err.message || 'Could not attach photo.')}</div>`;
+        }
+      });
+    }
+  };
+
+  renderSheet();
+
+  $sheetRoot.onclick = async (e) => {
+    const t = e.target;
+    if (t.matches('[data-close]') || t.closest('[data-close]')) return closeSheet();
+
+    if (t.closest('[data-dd-edit-addr]')) {
+      editingAddr = true;
+      const slot = $sheetRoot.querySelector('#dd-addr-slot');
+      if (slot) {
+        slot.innerHTML = renderAddressBlock();
+        wireSheetInputs();
+        const inp = $sheetRoot.querySelector('#dd-street-input');
+        if (inp) { inp.focus(); inp.select(); }
+      }
+      return;
+    }
+
+    if (t.closest('[data-dd-cancel-addr]')) {
+      editingAddr = false;
+      acSuggestions = [];
+      const slot = $sheetRoot.querySelector('#dd-addr-slot');
+      if (slot) slot.innerHTML = renderAddressBlock();
+      return;
+    }
+
+    const acItem = t.closest('[data-dd-ac-idx]');
+    if (acItem) {
+      const picked = acSuggestions[Number(acItem.dataset.ddAcIdx)];
+      acSuggestions = [];
+      renderAcList();
+      if (!picked) return;
+      const data = await postJson('/api/places/details', {
+        placeId: picked.placeId,
+        sessionToken: sheetSessionToken
+      });
+      sheetSessionToken = makeUuid();
+      if (data && data.ok && data.address) {
+        const a = data.address;
+        draft.street = a.street || picked.mainText || '';
+        draft.apt = a.apt || draft.apt || '';
+        draft.city = a.city || 'Greenville';
+        draft.state = a.state || 'SC';
+        draft.zip = a.zip || '';
+        draft.lat = Number.isFinite(a.lat) ? a.lat : null;
+        draft.lng = Number.isFinite(a.lng) ? a.lng : null;
+        draft.placeId = a.placeId || picked.placeId || '';
+        draft.verified = Boolean(a.hasStreetNumber && a.hasZip);
+        draft.formattedAddress = a.formattedAddress || picked.fullText || '';
+        editingAddr = false;
+        mapFailed = false;
+        const slot = $sheetRoot.querySelector('#dd-addr-slot');
+        if (slot) slot.innerHTML = renderAddressBlock();
+        const mapBox = $sheetRoot.querySelector('#dd-map-card');
+        if (mapBox) {
+          mapBox.innerHTML = renderMapInner();
+          wireMapError();
+        }
+        const errSlot = $sheetRoot.querySelector('#dd-err-slot');
+        if (errSlot) errSlot.innerHTML = '';
+      } else {
+        const errSlot = $sheetRoot.querySelector('#dd-err-slot');
+        if (errSlot) errSlot.innerHTML = `<div class="notice error">${esc((data && data.error) || 'Could not load address details.')}</div>`;
+      }
+      return;
+    }
+
+    const methodBtn = t.closest('[data-dd-method]');
+    if (methodBtn) {
+      draft.dropoffMethod = methodBtn.dataset.ddMethod === 'Hand to me' ? 'Hand to me' : 'Leave at door';
+      $sheetRoot.querySelectorAll('[data-dd-method]').forEach((b) => b.classList.toggle('is-active', b === methodBtn));
+      return;
+    }
+
+    if (t.closest('[data-dd-add-photo]')) {
+      const inp = $sheetRoot.querySelector('#dd-photo-input');
+      if (inp) inp.click();
+      return;
+    }
+
+    if (t.closest('[data-dd-remove-photo]')) {
+      draft.deliveryPhotoDataUrl = '';
+      const slot = $sheetRoot.querySelector('#dd-photo-slot');
+      if (slot) {
+        slot.innerHTML = `${renderPhotoRow()}<input id="dd-photo-input" type="file" accept="image/*" hidden />`;
+        wireSheetInputs();
+      }
+      return;
+    }
+
+    if (t.closest('[data-dd-done]')) {
+      if (!draft.street || !draft.zip) {
+        const errSlot = $sheetRoot.querySelector('#dd-err-slot');
+        if (errSlot) errSlot.innerHTML = '<div class="notice error">Please select a verified delivery address before continuing.</div>';
+        editingAddr = true;
+        const slot = $sheetRoot.querySelector('#dd-addr-slot');
+        if (slot) {
+          slot.innerHTML = renderAddressBlock();
+          wireSheetInputs();
+          const inp = $sheetRoot.querySelector('#dd-street-input');
+          if (inp) inp.focus();
+        }
+        return;
+      }
+
+      const nextAddrKey = `${draft.street}|${draft.city}|${draft.state}|${draft.zip}|${draft.lat}|${draft.lng}`;
+      f.address = { ...draft, deliveryInstructions: draft.deliveryInstructions.trim() };
+      f.addressWarning = '';
+      f.showManualAddress = false;
+      saveCustomerProfile({
+        address: {
+          ...f.address,
+          deliveryPhotoDataUrl: ''
+        }
+      });
+      persistDeliveryDetailsKeys(f.address);
+      closeSheet();
+      refreshTrayPanels();
+      if (nextAddrKey !== origAddrKey || !f.quote) {
+        f.quote = null;
+        fetchTrayDeliveryQuote();
+      }
+    }
+  };
+}
+
 function renderTrayFulfillmentHtml() {
   const f = state.fulfillment;
   const isDelivery = f.mode === 'DELIVERY';
   const a = f.address;
-  const displayAddr = a.formattedAddress || `${a.street}, ${a.city}, ${a.state} ${a.zip}`;
 
   let bodyHtml = '';
   if (!isDelivery) {
@@ -409,30 +816,9 @@ function renderTrayFulfillmentHtml() {
       <strong>Pickup:</strong> ${esc(APP_CONFIG.store.address)} · ~20 min
     </div>`;
   } else {
-    let addrHtml = '';
-    if (a.verified && !f.showManualAddress) {
-      addrHtml = `<div class="addr-verified" style="margin-top:0">
-        <div>
-          <span class="addr-verified-badge">✓ Verified address</span>
-          <div style="font-weight:600;color:var(--ink);font-size:12.5px">${esc(displayAddr)}</div>
-        </div>
-        <button type="button" class="btn btn-ghost btn-sm" data-tray-change-addr>Change</button>
-      </div>`;
-    } else {
-      addrHtml = `<div class="field ac-wrap" style="margin:0">
-        <span>
-          Delivery Address *
-          <button type="button" data-tray-toggle-manual style="border:0;background:none;color:var(--accent);font-size:11.5px;font-weight:600;padding:0">${f.showManualAddress ? 'Hide fields' : 'Enter manually'}</button>
-        </span>
-        <input id="tray-street" autocomplete="street-address" placeholder="Search street address…" value="${esc(a.street)}" />
-        <div id="tray-ac-list" class="ac-list" hidden></div>
-      </div>
-      ${f.showManualAddress ? `<div class="field-row-3" style="margin-top:8px">
-        <label class="field" style="margin:0"><span>City *</span><input id="tray-city" value="${esc(a.city)}" /></label>
-        <label class="field" style="margin:0"><span>State *</span><input id="tray-state" maxlength="2" value="${esc(a.state)}" style="text-transform:uppercase" /></label>
-        <label class="field" style="margin:0"><span>ZIP *</span><input id="tray-zip" maxlength="5" inputmode="numeric" value="${esc(a.zip)}" /></label>
-      </div>` : ''}`;
-    }
+    const hasAddr = Boolean(a.street);
+    const line1 = hasAddr ? a.street : 'Add delivery address';
+    const line2 = hasAddr ? buildDeliverySummaryLine(a) : 'Tap Change to enter address & instructions';
 
     let quoteHtml = '';
     if (f.addressWarning) {
@@ -447,7 +833,14 @@ function renderTrayFulfillmentHtml() {
         <strong>${money(f.quote.feeCents)}</strong>
       </div>`;
     }
-    bodyHtml = `${addrHtml}${quoteHtml}`;
+
+    bodyHtml = `<div class="dd-summary-card" data-open-delivery-details role="button" tabindex="0" aria-label="Edit delivery details">
+      <div class="dd-summary-copy">
+        <strong>${esc(line1)}</strong>
+        <small>${esc(line2)}</small>
+      </div>
+      <button type="button" class="dd-pill-btn" data-open-delivery-details>Change</button>
+    </div>${quoteHtml}`;
   }
 
   return `<div class="tray-fulfill-box">
@@ -1238,6 +1631,7 @@ function handleActionClick(e) {
   if (t.closest('[data-open-hours]')) return openHoursModal();
   if (t.closest('[data-open-qr]')) return openQrModal();
   if (t.closest('[data-open-install]')) return openInstallExperience();
+  if (t.closest('[data-open-delivery-details]')) return openDeliveryDetailsSheet();
 
   if (t.closest('[data-toggle-cat-menu]')) {
     e.stopPropagation();
@@ -1304,14 +1698,7 @@ function handleActionClick(e) {
   if (trayAcItem) return pickTraySuggestion(Number(trayAcItem.dataset.trayAcIdx));
 
   if (t.closest('[data-tray-change-addr]')) {
-    state.fulfillment.address.verified = false;
-    state.fulfillment.showManualAddress = false;
-    state.fulfillment.quote = null;
-    state.fulfillment.quoteError = '';
-    refreshTrayPanels();
-    const inp = getTrayContainer().querySelector('#tray-street');
-    if (inp) { inp.focus(); inp.select(); }
-    return;
+    return openDeliveryDetailsSheet();
   }
 
   if (t.closest('[data-tray-toggle-manual]')) {

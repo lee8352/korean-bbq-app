@@ -11,6 +11,7 @@ import {
   cart,
   cartCount,
   cartSubtotalCents,
+  composeDropoffNotes,
   loadCustomerProfile,
   saveCustomerProfile,
   saveOrderRecord
@@ -232,6 +233,12 @@ export async function openCheckout({ root, squareConfig, initialPromoCode = '', 
   const deliveryDisplayAddr = (quote && quote.formattedAddress) || addr.formattedAddress || `${addr.street || ''}, ${addr.city || ''}`;
   const paused = isDelivery ? cfg.pauseDelivery : cfg.pausePickup;
 
+  const deliveryDetailsSummary = isDelivery ? [
+    addr.addressType || 'House',
+    addr.dropoffMethod === 'Hand to me' ? 'Hand to me' : 'Leave at door',
+    addr.gateCode ? `Gate #${addr.gateCode}` : ''
+  ].filter(Boolean).join(' · ') : '';
+
   root.innerHTML = `<div class="sheet-backdrop" data-close>
     <div class="sheet" role="dialog" aria-modal="true" aria-label="Checkout">
       <button type="button" class="sheet-close" data-close aria-label="Close">×</button>
@@ -242,9 +249,10 @@ export async function openCheckout({ root, squareConfig, initialPromoCode = '', 
       <div class="addr-verified" style="margin-top:10px;margin-bottom:10px">
         <div>
           <span class="addr-verified-badge">${isDelivery ? 'Direct Courier' : 'Pickup'}</span>
-          <div style="font-weight:600;color:var(--ink);font-size:13px">
+          <div style="font-weight:700;color:var(--ink);font-size:13px">
             ${isDelivery ? esc(deliveryDisplayAddr) : esc(APP_CONFIG.store.address)}
           </div>
+          ${isDelivery && deliveryDetailsSummary ? `<div style="font-size:12px;color:var(--ink-soft);margin-top:2px">${esc(deliveryDetailsSummary)}</div>` : ''}
           ${isDelivery && quote ? `<div style="font-size:12px;color:var(--muted)">Est. ~${esc(quote.etaMinutes)}–${esc(quote.etaMinutes + 10)} min</div>` : '<div style="font-size:12px;color:var(--muted)">Ready in ~20 min</div>'}
         </div>
         <button type="button" class="btn btn-ghost btn-sm" data-change-fulfillment>Change</button>
@@ -405,7 +413,10 @@ export async function openCheckout({ root, squareConfig, initialPromoCode = '', 
     const marketingOptIn = Boolean($('#co-optin').checked);
     const aptVal = ($('#co-apt') && $('#co-apt').value || '').trim();
     const noteRaw = ($('#co-note') && $('#co-note').value || '').trim();
-    const combinedDropoff = [aptVal ? `Apt/Suite: ${aptVal}` : '', noteRaw].filter(Boolean).join(' · ');
+    const extraParts = [aptVal ? `Apt/Suite: ${aptVal}` : '', noteRaw].filter(Boolean).join(' · ');
+    const combinedDropoff = isDelivery
+      ? composeDropoffNotes(addr, extraParts)
+      : noteRaw;
 
     if (!name || phone.replace(/\D/g, '').length < 10) {
       $('#co-error').innerHTML = '<div class="notice error">Please enter your name and a valid 10-digit phone number.</div>';

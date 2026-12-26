@@ -103,3 +103,51 @@ export function saveOrderRecord(record) {
   try { localStorage.setItem(ORDERS_KEY, JSON.stringify(orders.slice(0, 30))); } catch (e) {}
   return orders;
 }
+
+export function composeDropoffNotes(details = {}, extraNote = '') {
+  const addressType = String(details.addressType || 'House').trim();
+  const dropoffMethod = details.dropoffMethod === 'Hand to me' ? 'Hand to me' : 'Leave at door';
+  const gateCode = String(details.gateCode || '').trim();
+  const instr = String(details.deliveryInstructions || '').trim();
+  const extra = String(extraNote || '').trim();
+  const parts = [`Type: ${addressType}`, dropoffMethod];
+  if (gateCode) parts.push(`Gate code: ${gateCode}`);
+  if (instr) parts.push(instr);
+  if (extra && extra !== instr) parts.push(extra);
+  return parts.join(' · ').slice(0, 300);
+}
+
+export function persistDeliveryDetailsKeys(details = {}) {
+  try {
+    localStorage.setItem('addressType', String(details.addressType || 'House'));
+    localStorage.setItem('gateCode', String(details.gateCode || ''));
+    localStorage.setItem('dropoffMethod', details.dropoffMethod === 'Hand to me' ? 'Hand to me' : 'Leave at door');
+    localStorage.setItem('deliveryInstructions', String(details.deliveryInstructions || ''));
+    localStorage.setItem('deliveryLat', Number.isFinite(details.lat) ? String(details.lat) : '');
+    localStorage.setItem('deliveryLng', Number.isFinite(details.lng) ? String(details.lng) : '');
+    if (details.deliveryPhotoDataUrl) {
+      localStorage.setItem('deliveryPhotoDataUrl', String(details.deliveryPhotoDataUrl));
+    } else {
+      localStorage.removeItem('deliveryPhotoDataUrl');
+    }
+  } catch (e) {}
+}
+
+export function loadDeliveryDetailsKeys() {
+  const read = (k) => {
+    try { return localStorage.getItem(k); } catch (e) { return null; }
+  };
+  const latRaw = read('deliveryLat');
+  const lngRaw = read('deliveryLng');
+  const lat = latRaw !== null && latRaw !== '' ? Number(latRaw) : NaN;
+  const lng = lngRaw !== null && lngRaw !== '' ? Number(lngRaw) : NaN;
+  return {
+    addressType: read('addressType') || '',
+    gateCode: read('gateCode') || '',
+    dropoffMethod: read('dropoffMethod') === 'Hand to me' ? 'Hand to me' : 'Leave at door',
+    deliveryInstructions: read('deliveryInstructions') || '',
+    deliveryLat: Number.isFinite(lat) ? lat : null,
+    deliveryLng: Number.isFinite(lng) ? lng : null,
+    deliveryPhotoDataUrl: read('deliveryPhotoDataUrl') || ''
+  };
+}
