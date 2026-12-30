@@ -75,4 +75,40 @@ res = await call('/api/nope');
 assert(res.status === 404, 'unknown api → 404');
 res = await call('/.well-known/apple-developer-merchantid-domain-association');
 assert(res.status === 404, 'apple pay association empty → 404');
-console.log('✓ worker routing & delivery quote OK');
+
+// starter_guest_fee & DELIVERY_ENABLED=false checks
+const { getFeePlan, computeStarterServiceFeeCents, checkDeliveryMinOrder } = await import('../functions/api/_fee-plan.js');
+const starterEnv = {
+  FEE_PLAN_MODE: 'starter_guest_fee',
+  DELIVERY_ENABLED: 'false',
+  DELIVERY_MIN_ORDER_CENTS: '2500',
+  DELIVERY_FEE_TYPE: 'percent_capped',
+  DELIVERY_FEE_RATE: '0.07',
+  DELIVERY_FEE_CAP_CENTS: '499',
+  PICKUP_FEE_FLAT_CENTS: '99',
+  ABSORB_PLATFORM_CARD_FEE_RATE: '0.029'
+};
+const plan = getFeePlan(starterEnv);
+assert(plan.mode === 'starter_guest_fee' && plan.deliveryEnabled === false, 'starter plan parsed');
+assert(computeStarterServiceFeeCents(plan, { orderType: 'PICKUP', subtotalCents: 1500 }) === 99, 'pickup flat $0.99');
+assert(computeStarterServiceFeeCents(plan, { orderType: 'DELIVERY', subtotalCents: 3500 }) === 245, 'delivery 7% of $35 = $2.45');
+assert(computeStarterServiceFeeCents(plan, { orderType: 'DELIVERY', subtotalCents: 10000 }) === 499, 'delivery 7% capped at $4.99');
+assert(Boolean(checkDeliveryMinOrder(plan, 2499)) && !checkDeliveryMinOrder(plan, 2500), 'delivery $25 min enforced');
+
+const resStarterCfg = await worker.fetch(new Request('https://example.com/api/square-config'), starterEnv, {});
+const bodyStarterCfg = await resStarterCfg.json();
+assert(resStarterCfg.status === 200 && bodyStarterCfg.deliveryEnabled === false && bodyStarterCfg.feePlan.mode === 'starter_guest_fee', 'square-config exposes starter fee plan');
+const resDisabledQuote = await worker.fetch(new Request('https://example.com/api/delivery-quote', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ street: '100 N Main St', city: 'Greenville', state: 'SC', zip: '29601', subtotalCents: 3700 })
+}), starterEnv, {});
+const bodyDisabledQuote = await resDisabledQuote.json();
+assert(resDisabledQuote.status === 403 && bodyDisabledQuote.deliveryDisabled === true, 'delivery-quote → 403 when disabled');
+const resDisabledCo = await worker.fetch(new Request('https://example.com/api/delivery-checkout', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ orderType: 'DELIVERY', sourceId: 'x', customerName: 'Test', customerPhone: '8645551234', items: [] })
+}), { ...starterEnv, SQUARE_ACCESS_TOKEN: 'test', SQUARE_LOCATION_ID: 'loc' }, {});
+assert(resDisabledCo.status === 403, 'delivery-checkout → 403 when disabled');
+console.log('✓ worker routing, delivery quote & starter_guest_fee OK');

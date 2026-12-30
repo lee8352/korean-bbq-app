@@ -8,6 +8,7 @@ import { isUberDirectConfigured, getDeliveryPrepMinutes } from './_uber-direct.j
 import { isDoorDashEnabled, isDoorDashCredentialsPresent } from './_doordash-drive.js';
 import { isGooglePlacesConfigured } from './address-autocomplete.js';
 import { getDeliveryServiceFeeRate, hasConfiguredPromoCodes } from './_promo-codes.js';
+import { getFeePlan } from './_fee-plan.js';
 
 const DEFAULT_TAX_RATE = 0.08; // 8% Greenville, SC Prepared Food (6% SC Sales + 2% Hospitality)
 
@@ -22,14 +23,18 @@ export async function onRequestGet(context) {
   const uberDirectConfigured = isUberDirectConfigured(env);
   const doorDashCredentialsPresent = isDoorDashCredentialsPresent(env);
   const doorDashEnabled = isDoorDashEnabled(env);
-  const deliveryConfigured = uberDirectConfigured || doorDashEnabled;
+  const feePlan = getFeePlan(env);
+  const deliveryEnabled = feePlan.deliveryEnabled;
+  const deliveryConfigured = deliveryEnabled && (uberDirectConfigured || doorDashEnabled);
   const placesAutocompleteEnabled = isGooglePlacesConfigured(env);
   const deliveryServiceFeeRate = getDeliveryServiceFeeRate(env);
   const deliveryPrepMinutes = getDeliveryPrepMinutes(env);
   const promoEnabled = hasConfiguredPromoCodes(env);
 
   let deliveryProvider = 'simulated';
-  if (uberDirectConfigured && doorDashEnabled) {
+  if (!deliveryEnabled) {
+    deliveryProvider = 'disabled';
+  } else if (uberDirectConfigured && doorDashEnabled) {
     deliveryProvider = 'auto_cheapest';
   } else if (uberDirectConfigured) {
     deliveryProvider = 'uber_direct';
@@ -56,6 +61,8 @@ export async function onRequestGet(context) {
     deliveryServiceFeeRate,
     deliveryPrepMinutes,
     promoEnabled,
+    deliveryEnabled,
+    feePlan,
     deliveryConfigured,
     uberDirectConfigured,
     doorDashConfigured: doorDashCredentialsPresent,

@@ -65,17 +65,20 @@ export function openReceiptModal(root, order, { onClose } = {}) {
   const deliveryFeeCents = (order.deliveryFeeCents !== undefined && order.deliveryFeeCents !== null && Number.isFinite(Number(order.deliveryFeeCents)))
     ? Number(order.deliveryFeeCents)
     : (isDel && del && Number.isFinite(Number(del.feeCents)) ? Number(del.feeCents) : 0);
-  const hasExplicitSvcFee = order.deliveryServiceFeeCents !== undefined && order.deliveryServiceFeeCents !== null && Number.isFinite(Number(order.deliveryServiceFeeCents));
+  const hasExplicitSvcFee = order.serviceFeeCents !== undefined && order.serviceFeeCents !== null && Number.isFinite(Number(order.serviceFeeCents));
+  const hasExplicitDelSvcFee = order.deliveryServiceFeeCents !== undefined && order.deliveryServiceFeeCents !== null && Number.isFinite(Number(order.deliveryServiceFeeCents));
   const hasExplicitTip = order.tipCents !== undefined && order.tipCents !== null && Number.isFinite(Number(order.tipCents));
 
   let tipCents = hasExplicitTip ? Number(order.tipCents) : 0;
-  let deliveryServiceFeeCents = hasExplicitSvcFee ? Number(order.deliveryServiceFeeCents) : 0;
-  if (!hasExplicitTip && !hasExplicitSvcFee && subtotalCents > 0) {
+  let serviceFeeCents = hasExplicitSvcFee
+    ? Number(order.serviceFeeCents)
+    : (hasExplicitDelSvcFee ? Number(order.deliveryServiceFeeCents) : 0);
+  if (!hasExplicitTip && !hasExplicitSvcFee && !hasExplicitDelSvcFee && subtotalCents > 0) {
     const remainder = Math.max(0, Number(order.totalCents || 0) - taxable - taxCents - deliveryFeeCents);
     if (isDel) {
       // Solve remainder = tip + round((deliveryFee + tip) * 0.029)
       tipCents = Math.max(0, Math.round((remainder - deliveryFeeCents * 0.029) / 1.029));
-      deliveryServiceFeeCents = Math.max(0, remainder - tipCents);
+      serviceFeeCents = Math.max(0, remainder - tipCents);
     } else {
       tipCents = remainder;
     }
@@ -112,7 +115,7 @@ export function openReceiptModal(root, order, { onClose } = {}) {
             ${discountCents > 0 ? `<div class="receipt-row is-discount"><span>Promo${order.promoCode ? ` (${esc(order.promoCode)})` : ''}</span><span>−${money(discountCents)}</span></div>` : ''}
             <div class="receipt-row"><span>Tax</span><span>${money(taxCents)}</span></div>
             ${isDel ? `<div class="receipt-row"><span>Delivery fee</span><span>${money(deliveryFeeCents)}</span></div>` : ''}
-            ${isDel ? `<div class="receipt-row"><span>Delivery service fee</span><span>${money(deliveryServiceFeeCents)}</span></div>` : ''}
+            ${serviceFeeCents > 0 ? `<div class="receipt-row"><span>${isDel ? 'Service fee' : 'Service fee'}</span><span>${money(serviceFeeCents)}</span></div>` : ''}
             ${tipCents > 0 ? `<div class="receipt-row"><span>${isDel ? 'Driver tip' : 'Tip'}</span><span>${money(tipCents)}</span></div>` : ''}
           ` : ''}
           <div class="receipt-row is-grand">
@@ -169,6 +172,9 @@ export async function openCheckout({ root, squareConfig, initialPromoCode = '', 
   const itemCount = cartCount();
   const taxRate = Number.isFinite(cfg.taxRate) ? cfg.taxRate : 0.08;
   const serviceFeeRate = Number.isFinite(cfg.deliveryServiceFeeRate) ? cfg.deliveryServiceFeeRate : 0.029;
+  const feePlan = cfg.feePlan || null;
+  const isStarterPlan = Boolean(feePlan && feePlan.mode === 'starter_guest_fee');
+  const minOrderCents = (feePlan && Number(feePlan.deliveryMinOrderCents)) || 0;
 
   const saved = loadCustomerProfile();
   const ful = fulfillment || { mode: 'PICKUP', address: {}, quote: null };
@@ -210,9 +216,25 @@ export async function openCheckout({ root, squareConfig, initialPromoCode = '', 
       ? Math.max(0, Math.min(50000, Math.round(state.customTipCents)))
       : Math.round(subtotal * state.tipRate);
     const deliveryFee = isDelivery && quote ? quote.feeCents : 0;
-    const deliveryServiceFee = isDelivery ? Math.round((deliveryFee + tip) * serviceFeeRate) : 0;
-    const total = taxable + tax + deliveryFee + deliveryServiceFee + tip;
-    return { discount, tax, tip, deliveryFee, deliveryServiceFee, total };
+    let serviceFee = 0;
+    if (isStarterPlan) {
+      if (isDelivery) {
+        if (feePlan.deliveryFeeType === 'flat') {
+          serviceFee = Math.max(0, Math.round(Number(feePlan.deliveryFeeCapCents) || 0));
+        } else {
+          const raw = Math.round(subtotal * (Number(feePlan.deliveryFeeRate) || 0));
+          const cap = Math.max(0, Math.round(Number(feePlan.deliveryFeeCapCents) || 0));
+          serviceFee = cap > 0 ? Math.min(cap, raw) : raw;
+        }
+      } else {
+        serviceFee = Math.max(0, Math.round(Number(feePlan.pickupFeeFlatCents) || 0));
+      }
+    } else {
+      serviceFee = isDelivery ? Math.round((deliveryFee + tip) * serviceFeeRate) : 0;
+    }
+    const deliveryServiceFee = isDelivery ? serviceFee : 0;
+    const total = taxable + tax + deliveryFee + serviceFee + tip;
+    return { discount, tax, tip, deliveryFee, serviceFee, deliveryServiceFee, total };
   };
 
   const syncWalletAmount = () => {
@@ -347,7 +369,7 @@ export async function openCheckout({ root, squareConfig, initialPromoCode = '', 
       ${t.discount ? `<div class="discount-row"><span>Promo (${esc(state.promo.code)})</span><span>−${money(t.discount)}</span></div>` : ''}
       <div><span>Tax</span><span>${money(t.tax)}</span></div>
       ${isDelivery ? `<div><span>Delivery fee</span><span>${money(t.deliveryFee)}</span></div>` : ''}
-      ${isDelivery ? `<div><span>Delivery service fee</span><span>${money(t.deliveryServiceFee)}</span></div>` : ''}
+      ${t.serviceFee > 0 ? `<div><span>Service fee</span><span>${money(t.serviceFee)}</span></div>` : ''}
       <div><span>${isDelivery ? 'Driver tip' : 'Tip'}</span><span>${money(t.tip)}</span></div>
       <div class="grand"><span>Total</span><span>${money(t.total)}</span></div>`;
     updatePayButtonState();
@@ -421,6 +443,10 @@ export async function openCheckout({ root, squareConfig, initialPromoCode = '', 
       $('#co-error').innerHTML = '<div class="notice error">Please verify your delivery address in Tray first.</div>';
       return false;
     }
+    if (isDelivery && minOrderCents > 0 && subtotal < minOrderCents) {
+      $('#co-error').innerHTML = `<div class="notice error">Delivery requires a minimum order of ${money(minOrderCents)}. Please add ${money(minOrderCents - subtotal)} more.</div>`;
+      return false;
+    }
 
     saveCustomerProfile({
       name,
@@ -469,6 +495,8 @@ export async function openCheckout({ root, squareConfig, initialPromoCode = '', 
         promoCode: result.promoCode || '',
         taxCents: result.taxCents || 0,
         deliveryFeeCents: result.deliveryFeeCents || 0,
+        feePlanMode: result.feePlanMode || '',
+        serviceFeeCents: result.serviceFeeCents || 0,
         deliveryServiceFeeCents: result.deliveryServiceFeeCents || 0,
         tipCents: result.tipCents || 0,
         totalCents: result.totalCents,

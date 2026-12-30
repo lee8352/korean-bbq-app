@@ -30,6 +30,11 @@ import {
   sanitizeEmail,
   syncSquareCustomer
 } from './_square-customers.js';
+import {
+  getFeePlan,
+  computeStarterServiceFeeCents,
+  checkDeliveryMinOrder
+} from './_fee-plan.js';
 import { resolveCatalogItem } from './_menu-catalog.js';
 import { BRAND } from './_store-config.js';
 
@@ -104,6 +109,15 @@ export async function handleUnifiedCheckout(context, forcedOrderType = '') {
   const requestedType = forcedOrderType || String(body.orderType || 'PICKUP').trim().toUpperCase();
   const orderType = requestedType === 'DELIVERY' ? 'DELIVERY' : 'PICKUP';
   const isDelivery = orderType === 'DELIVERY';
+
+  const feePlan = getFeePlan(env);
+  if (isDelivery && !feePlan.deliveryEnabled) {
+    return jsonResponse({
+      ok: false,
+      deliveryDisabled: true,
+      error: `Delivery is currently unavailable at ${BRAND.name}. Please switch to Pickup.`
+    }, 403);
+  }
 
   const pausePickup = String(env.PAUSE_PICKUP || '').trim().toLowerCase() === 'true';
   const pauseDelivery = String(env.PAUSE_DELIVERY || '').trim().toLowerCase() === 'true';
@@ -198,6 +212,13 @@ export async function handleUnifiedCheckout(context, forcedOrderType = '') {
     });
   }
 
+  if (isDelivery) {
+    const minErr = checkDeliveryMinOrder(feePlan, subtotalCents);
+    if (minErr) {
+      return jsonResponse({ ok: false, belowMinimum: true, error: minErr }, 400);
+    }
+  }
+
   // Authoritative server-side promo code validation (if provided)
   let appliedPromo = null;
   if (rawPromoCode) {
@@ -208,14 +229,18 @@ export async function handleUnifiedCheckout(context, forcedOrderType = '') {
     appliedPromo = promoEval;
   }
 
-  // Delivery Service Fee (2.9% pass-through on Delivery Fee + Driver Tip)
-  const deliveryServiceFeeRate = getDeliveryServiceFeeRate(env);
-  const deliveryServiceFeeCents = computeDeliveryServiceFeeCents(
-    isDelivery,
-    deliveryFeeCents,
-    tipCents,
-    deliveryServiceFeeRate
-  );
+  // Service Fee:
+  // - starter_guest_fee: Pickup flat ($0.99), Delivery 7% capped at $4.99; 2.9% card fee absorbed (no double-charge).
+  // - legacy: 2.9% pass-through on Delivery Fee + Driver Tip.
+  const isStarterPlan = feePlan.mode === 'starter_guest_fee';
+  const legacyServiceFeeRate = getDeliveryServiceFeeRate(env);
+  const serviceFeeCents = isStarterPlan
+    ? computeStarterServiceFeeCents(feePlan, { orderType, subtotalCents })
+    : computeDeliveryServiceFeeCents(isDelivery, deliveryFeeCents, tipCents, legacyServiceFeeRate);
+  const deliveryServiceFeeCents = isDelivery ? serviceFeeCents : 0;
+  const effectiveServiceFeeRate = isDelivery
+    ? (isStarterPlan ? feePlan.deliveryFeeRate : legacyServiceFeeRate)
+    : 0;
 
   const parsedTax = Number(env.SQUARE_TAX_RATE);
   const taxRate = Number.isFinite(parsedTax) && parsedTax >= 0 && parsedTax <= 0.25
@@ -225,7 +250,7 @@ export async function handleUnifiedCheckout(context, forcedOrderType = '') {
 
   // Guard against ultra-large promos reducing the card/wallet charge below Square's $1.00 minimum
   const expectedTaxableCents = Math.max(0, subtotalCents - (appliedPromo ? appliedPromo.discountCents : 0));
-  const expectedOrderTotalCents = expectedTaxableCents + Math.round(expectedTaxableCents * taxRate) + deliveryFeeCents + deliveryServiceFeeCents;
+  const expectedOrderTotalCents = expectedTaxableCents + Math.round(expectedTaxableCents * taxRate) + deliveryFeeCents + serviceFeeCents;
   if (expectedOrderTotalCents < 100) {
     return jsonResponse({
       ok: false,
@@ -340,12 +365,14 @@ export async function handleUnifiedCheckout(context, forcedOrderType = '') {
       taxable: false
     });
   }
-  if (isDelivery && deliveryServiceFeeCents > 0) {
+  if (serviceFeeCents > 0) {
     serviceCharges.push({
-      uid: `${BRAND.idPrefix}-delivery-service-fee`,
-      name: 'Delivery Service Fee',
+      uid: isStarterPlan
+        ? `${BRAND.idPrefix}-${isDelivery ? 'delivery' : 'pickup'}-service-fee`
+        : `${BRAND.idPrefix}-delivery-service-fee`,
+      name: isStarterPlan ? 'Service Fee' : 'Delivery Service Fee',
       amount_money: {
-        amount: deliveryServiceFeeCents,
+        amount: serviceFeeCents,
         currency: 'USD'
       },
       calculation_phase: 'TOTAL_PHASE',
@@ -395,7 +422,7 @@ export async function handleUnifiedCheckout(context, forcedOrderType = '') {
     : Math.round(taxableBaseCents * taxRate);
   const orderTotalCents = (createdOrder.total_money && Number.isFinite(Number(createdOrder.total_money.amount)))
     ? Number(createdOrder.total_money.amount)
-    : (taxableBaseCents + taxCents + deliveryFeeCents + deliveryServiceFeeCents);
+    : (taxableBaseCents + taxCents + deliveryFeeCents + serviceFeeCents);
 
   if (orderTotalCents < 100) {
     return jsonResponse({
@@ -594,8 +621,10 @@ export async function handleUnifiedCheckout(context, forcedOrderType = '') {
     promoLabel: appliedPromo ? appliedPromo.label : '',
     taxCents,
     deliveryFeeCents,
+    feePlanMode: feePlan.mode,
+    serviceFeeCents,
     deliveryServiceFeeCents,
-    deliveryServiceFeeRate: isDelivery ? deliveryServiceFeeRate : 0,
+    deliveryServiceFeeRate: effectiveServiceFeeRate,
     tipCents,
     totalCents: totalPaidCents,
     receiptUrl: payment.receipt_url || '',

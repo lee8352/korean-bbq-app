@@ -251,6 +251,7 @@ async function requestTraySuggestions(query) {
 
 async function fetchTrayDeliveryQuote() {
   const f = state.fulfillment;
+  if (state.squareConfig && state.squareConfig.deliveryEnabled === false) return;
   if (f.mode !== 'DELIVERY' || cart.lines.length === 0) return;
   if (!isTrayAddressComplete()) {
     f.quote = null;
@@ -807,7 +808,10 @@ function openDeliveryDetailsSheet() {
 
 function renderTrayFulfillmentHtml() {
   const f = state.fulfillment;
-  const isDelivery = f.mode === 'DELIVERY';
+  const deliveryEnabled = !(state.squareConfig && state.squareConfig.deliveryEnabled === false);
+  const feePlan = (state.squareConfig && state.squareConfig.feePlan) || null;
+  const minOrderCents = (feePlan && Number(feePlan.deliveryMinOrderCents)) || 0;
+  const isDelivery = deliveryEnabled && f.mode === 'DELIVERY';
   const a = f.address;
 
   let bodyHtml = '';
@@ -819,12 +823,15 @@ function renderTrayFulfillmentHtml() {
     const hasAddr = Boolean(a.street);
     const line1 = hasAddr ? a.street : 'Add delivery address';
     const line2 = hasAddr ? buildDeliverySummaryLine(a) : 'Tap Change to enter address & instructions';
+    const sub = cartSubtotalCents();
 
     let quoteHtml = '';
     if (f.addressWarning) {
       quoteHtml = `<div class="notice error">${esc(f.addressWarning)}</div>`;
     } else if (f.quoteError) {
       quoteHtml = `<div class="notice error">${esc(f.quoteError)}</div>`;
+    } else if (minOrderCents > 0 && sub < minOrderCents) {
+      quoteHtml = `<div class="notice" style="margin-top:8px;font-size:12px">Delivery requires a ${money(minOrderCents)} minimum order. Add ${money(minOrderCents - sub)} more.</div>`;
     }
 
     bodyHtml = `<div class="dd-summary-card" data-open-delivery-details role="button" tabindex="0" aria-label="Edit delivery details">
@@ -837,16 +844,23 @@ function renderTrayFulfillmentHtml() {
   }
 
   return `<div class="tray-fulfill-box">
-    <div class="mode-toggle" style="margin:0 0 10px" role="tablist" aria-label="Order type">
+    ${deliveryEnabled ? `<div class="mode-toggle" style="margin:0 0 10px" role="tablist" aria-label="Order type">
       <button type="button" data-tray-mode="PICKUP" class="${!isDelivery ? 'is-active' : ''}">Pickup</button>
       <button type="button" data-tray-mode="DELIVERY" class="${isDelivery ? 'is-active' : ''}">Delivery</button>
-    </div>
+    </div>` : `<div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 6px">
+      <span style="font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)">Pickup Only</span>
+      <span style="font-size:11.5px;color:var(--muted)">Delivery currently unavailable</span>
+    </div>`}
     ${bodyHtml}
   </div>`;
 }
 
 function renderTrayBody({ compact = false } = {}) {
   const taxRate = state.squareConfig && Number.isFinite(state.squareConfig.taxRate) ? state.squareConfig.taxRate : 0.08;
+  const deliveryEnabled = !(state.squareConfig && state.squareConfig.deliveryEnabled === false);
+  const feePlan = (state.squareConfig && state.squareConfig.feePlan) || null;
+  const isStarterPlan = Boolean(feePlan && feePlan.mode === 'starter_guest_fee');
+  const minOrderCents = (feePlan && Number(feePlan.deliveryMinOrderCents)) || 0;
   const count = cartCount();
 
   if (cart.lines.length === 0) {
@@ -861,11 +875,20 @@ function renderTrayBody({ compact = false } = {}) {
   }
 
   const f = state.fulfillment;
-  const isDelivery = f.mode === 'DELIVERY';
+  const isDelivery = deliveryEnabled && f.mode === 'DELIVERY';
   const sub = cartSubtotalCents();
   const tax = Math.round(sub * taxRate);
-  const estTotal = sub + tax;
-  const blocked = isDelivery && (!f.quote || f.quoteLoading);
+  const pickupSvcFee = (!isDelivery && isStarterPlan)
+    ? Math.max(0, Math.round(Number(feePlan.pickupFeeFlatCents) || 0))
+    : 0;
+  const estTotal = sub + tax + pickupSvcFee;
+  const belowMin = isDelivery && minOrderCents > 0 && sub < minOrderCents;
+  const blocked = isDelivery && (belowMin || !f.quote || f.quoteLoading);
+  const btnLabel = blocked
+    ? (belowMin
+      ? `Min. ${money(minOrderCents)} for Delivery`
+      : (f.quoteLoading ? 'Loading Checkout…' : 'Enter Delivery Address'))
+    : 'Checkout';
 
   const lines = cart.lines.map((l) => `<div class="cart-line">
       <div class="grow">
@@ -894,12 +917,13 @@ function renderTrayBody({ compact = false } = {}) {
     <div class="totals">
       <div><span>Subtotal</span><span>${money(sub)}</span></div>
       <div><span>Tax</span><span>${money(tax)}</span></div>
+      ${pickupSvcFee > 0 ? `<div><span>Service fee</span><span>${money(pickupSvcFee)}</span></div>` : ''}
       ${isDelivery ? '<div><span>Delivery fee</span><span style="color:var(--muted);font-size:12.5px">Shown at checkout</span></div>' : ''}
       <div class="grand"><span>${isDelivery ? 'Est. Subtotal + Tax' : 'Total'}</span><span>${money(estTotal)}</span></div>
     </div>
 
     <button type="button" class="btn btn-primary btn-block" data-checkout ${blocked ? 'disabled' : ''}>
-      ${blocked ? (f.quoteLoading ? 'Loading Checkout…' : 'Enter Delivery Address') : 'Checkout'}
+      ${esc(btnLabel)}
     </button>
   </div>`;
 }
@@ -1674,7 +1698,8 @@ function handleActionClick(e) {
 
   const trayModeBtn = t.closest('[data-tray-mode]');
   if (trayModeBtn) {
-    const next = trayModeBtn.dataset.trayMode === 'DELIVERY' ? 'DELIVERY' : 'PICKUP';
+    const deliveryEnabled = !(state.squareConfig && state.squareConfig.deliveryEnabled === false);
+    const next = (deliveryEnabled && trayModeBtn.dataset.trayMode === 'DELIVERY') ? 'DELIVERY' : 'PICKUP';
     state.fulfillment.mode = next;
     refreshTrayPanels();
     if (next === 'DELIVERY' && !state.fulfillment.quote && isTrayAddressComplete()) {
@@ -1790,6 +1815,9 @@ async function loadSquareConfig() {
   try {
     const res = await fetch(apiUrl('/api/square-config'), { cache: 'no-store' });
     state.squareConfig = await res.json();
+    if (state.squareConfig && state.squareConfig.deliveryEnabled === false) {
+      state.fulfillment.mode = 'PICKUP';
+    }
     refreshTrayPanels();
   } catch (e) {
     state.squareConfig = null;

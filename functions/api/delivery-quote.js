@@ -26,6 +26,7 @@ import {
   isDoorDashEnabled,
   createDoorDashDriveQuote
 } from './_doordash-drive.js';
+import { getFeePlan, checkDeliveryMinOrder } from './_fee-plan.js';
 
 function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -39,12 +40,28 @@ function jsonResponse(body, status = 200) {
 
 export async function onRequestPost(context) {
   const env = context.env || {};
+  const feePlan = getFeePlan(env);
+
+  if (!feePlan.deliveryEnabled) {
+    return jsonResponse({
+      ok: false,
+      deliveryDisabled: true,
+      error: 'Delivery is currently unavailable for this restaurant. Please place a Pickup order.'
+    }, 403);
+  }
 
   let body;
   try {
     body = await context.request.json();
   } catch (err) {
     return jsonResponse({ ok: false, error: 'Invalid JSON request payload.' }, 400);
+  }
+
+  if (body.subtotalCents !== undefined && body.subtotalCents !== null) {
+    const minErr = checkDeliveryMinOrder(feePlan, body.subtotalCents);
+    if (minErr) {
+      return jsonResponse({ ok: false, belowMinimum: true, error: minErr }, 400);
+    }
   }
 
   const addr = sanitizeAddressInput(body);
