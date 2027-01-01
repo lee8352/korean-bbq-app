@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Korean BBQ — Admin Tax Settings &amp; CPA Export</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/theme.css?v=20" />
+  <style>
+    .admin-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+    .admin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--ink);
+    }
+    .admin-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .admin-brand img {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-brand h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 0.02em;
+    }
+    .admin-brand p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 820px) {
+      .admin-grid { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
+    }
+    .admin-card {
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .admin-card h2 {
+      margin: 0 0 4px;
+      font-size: 17px;
+      color: var(--ink);
+    }
+    .admin-sub {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .admin-field {
+      margin-bottom: 12px;
+    }
+    .admin-field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 5px;
+      color: var(--ink);
+    }
+    .admin-field input[type="number"],
+    .admin-field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--ink);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .admin-switch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .admin-switch span {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .admin-switch input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .preview-table {
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .preview-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--line);
+    }
+    .preview-row.is-total {
+      border-top: 2px solid var(--ink);
+      border-bottom: 0;
+      margin-top: 4px;
+      padding-top: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .env-box {
+      background: #1B2A4A;
+      color: #FBF6EA;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    .export-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    @media (max-width: 600px) {
+      .export-row { grid-template-columns: 1fr 1fr; }
+      .export-row button { grid-column: 1 / -1; }
+    }
+    .table-scroll {
+      overflow-x: auto;
+      margin-top: 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 8px;
+    }
+    table.cpa-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 760px;
+    }
+    table.cpa-table th, table.cpa-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      white-space: nowrap;
+    }
+    table.cpa-table th:nth-child(1), table.cpa-table td:nth-child(1),
+    table.cpa-table th:nth-child(2), table.cpa-table td:nth-child(2),
+    table.cpa-table th:nth-child(3), table.cpa-table td:nth-child(3) {
+      text-align: left;
+    }
+    table.cpa-table th {
+      background: var(--bg-deep);
+      color: var(--ink);
+      font-weight: 800;
+    }
+    table.cpa-table tfoot td {
+      background: var(--gold-soft);
+      font-weight: 800;
+      border-top: 2px solid var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <div class="saekdong-bar" aria-hidden="true"></div>
+  <main class="admin-wrap">
+    <header class="admin-head">
+      <div class="admin-brand">
+        <img src="./assets/icons/icon-192.png" alt="Korean BBQ" />
+        <div>
+          <h1>Korean BBQ — Admin</h1>
+          <p>South Carolina Split-Tax Settings &amp; Monthly CPA Tax CSV Export</p>
+        </div>
+      </div>
+      <a class="btn btn-ghost" href="./index.html">← Back to Ordering App</a>
+    </header>
+
+    <div class="admin-grid">
+      <section class="admin-card">
+        <h2>Settings → Tax</h2>
+        <p class="admin-sub">Configure SC State Sales Tax and Local Hospitality Tax (prepared food only).</p>
+
+        <div class="admin-field">
+          <label for="adm-state-rate">State Sales Tax Rate (%)</label>
+          <input id="adm-state-rate" type="number" step="0.01" min="0" max="25" value="6" />
+        </div>
+
+        <div class="admin-field">
+          <label for="adm-hosp-rate">Local Hospitality Tax Rate (%) <span style="font-weight:600;color:var(--muted)">— Prepared food only</span></label>
+          <input id="adm-hosp-rate" type="number" step="0.01" min="0" max="15" value="2" />
+        </div>
+
+        <label class="admin-switch">
+          <span id="lbl-tax-del">Apply State Sales Tax (6%) to Delivery Fee</span>
+          <input id="adm-tax-del" type="checkbox" checked />
+        </label>
+
+        <label class="admin-switch">
+          <span id="lbl-tax-svc">Apply State Sales Tax (6%) to Online Service Fee</span>
+          <input id="adm-tax-svc" type="checkbox" checked />
+        </label>
+
+        <h3 style="margin:16px 0 4px;font-size:14px">Copyable Worker Env Vars</h3>
+        <pre class="env-box" id="adm-env-box"></pre>
+        <button type="button" class="btn btn-primary" id="adm-copy-env">Copy Env Vars</button>
+        <span id="adm-copy-msg" style="margin-left:10px;font-size:12.5px;color:var(--success);font-weight:700"></span>
+      </section>
+
+      <aside class="admin-card">
+        <h2>Live $38.00 Delivery Preview</h2>
+        <p class="admin-sub">Sample calculation using Korean BBQ flat preset ($5.99 sample courier fee, $0 promo, $5.70 driver tip).</p>
+        <div class="preview-table" id="adm-preview"></div>
+      </aside>
+    </div>
+
+    <section class="admin-card">
+      <h2>Reports → Monthly CPA Tax CSV Export</h2>
+      <p class="admin-sub">Exports completed orders from this browser with exact 15-column SC split-tax breakdown and a bottom TOTAL summary row.</p>
+
+      <div class="export-row">
+        <div class="admin-field" style="margin:0">
+          <label for="exp-month">Month</label>
+          <select id="exp-month"></select>
+        </div>
+        <div class="admin-field" style="margin:0">
+          <label for="exp-year">Year</label>
+          <select id="exp-year"></select>
+        </div>
+        <button type="button" class="btn btn-primary" id="exp-csv-btn">Export Monthly Tax CSV</button>
+      </div>
+
+      <p id="exp-status" style="margin:10px 0 0;font-size:12.5px;color:var(--ink-soft)"></p>
+      <div class="table-scroll" id="exp-preview-wrap" hidden>
+        <table class="cpa-table" id="exp-preview-table"></table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { apiUrl } from './js/config.js';
+    import { loadOrders } from './js/cart.js';
+    import {
+      money,
+      computeOrderPricing,
+      normalizeFeeConfig,
+      normalizeTaxConfig
+    } from './js/util.js';
+
+    const $ = (s) => document.querySelector(s);
+    const MONTH_NAMES = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+
+    let liveFeeConfig = normalizeFeeConfig({});
+    let liveTaxConfig = normalizeTaxConfig({});
+
+    const now = new Date();
+    const $month = $('#exp-month');
+    const $year = $('#exp-year');
+    MONTH_NAMES.forEach((name, idx) => {
+      const opt = document.createElement('option');
+      opt.value = String(idx);
+      opt.textContent = name;
+      if (idx === now.getMonth()) opt.selected = true;
+      $month.appendChild(opt);
+    });
+    for (let y = now.getFullYear(); y >= now.getFullYear() - 3; y--) {
+      const opt = document.createElement('option');
+      opt.value = String(y);
+      opt.textContent = String(y);
+      if (y === now.getFullYear()) opt.selected = true;
+      $year.appendChild(opt);
+    }
+
+    function readFormTaxConfig() {
+      const statePct = Math.max(0, Math.min(25, Number($('#adm-state-rate').value) || 0));
+      const hospPct = Math.max(0, Math.min(15, Number($('#adm-hosp-rate').value) || 0));
+      return normalizeTaxConfig({
+        stateSalesTaxRate: statePct / 100,
+        localHospitalityTaxRate: hospPct / 100,
+        taxDeliveryFee: Boolean($('#adm-tax-del').checked),
+        taxOnlineServiceFee: Boolean($('#adm-tax-svc').checked)
+      });
+    }
+
+    function renderTaxPanel() {
+      const tc = readFormTaxConfig();
+      const statePctStr = Number((tc.stateSalesTaxRate * 100).toFixed(3));
+      const hospPctStr = Number((tc.localHospitalityTaxRate * 100).toFixed(3));
+      $('#lbl-tax-del').textContent = `Apply State Sales Tax (${statePctStr}%) to Delivery Fee`;
+      $('#lbl-tax-svc').textContent = `Apply State Sales Tax (${statePctStr}%) to Online Service Fee`;
+
+      const p = computeOrderPricing({
+        subtotalCents: 3800,
+        promoDiscountCents: 0,
+        deliveryFeeCents: 599,
+        tipCents: 570,
+        orderType: 'DELIVERY',
+        feeConfig: liveFeeConfig,
+        taxConfig: tc
+      });
+
+      $('#adm-preview').innerHTML = `
+        <div class="preview-row"><span>Food Subtotal</span><span>${money(p.subtotalCents)}</span></div>
+        <div class="preview-row"><span>Delivery Fee (Courier)</span><span>${money(p.deliveryFeeCents)}</span></div>
+        <div class="preview-row"><span>Online Service Fee</span><span>${money(p.guestServiceFeeCents)}</span></div>
+        <div class="preview-row"><span>State Taxable Base</span><span>${money(p.stateTaxableBaseCents)}</span></div>
+        <div class="preview-row"><span>SC State Sales Tax (${statePctStr}%)</span><span>${money(p.scStateTaxCents)}</span></div>
+        <div class="preview-row"><span>Local Hospitality Tax (${hospPctStr}%)</span><span>${money(p.localHospitalityTaxCents)}</span></div>
+        <div class="preview-row"><span>Total Tax</span><strong>${money(p.taxCents)}</strong></div>
+        <div class="preview-row"><span>Voluntary Driver Tip (0% Untaxed)</span><span>${money(p.tipCents)}</span></div>
+        <div class="preview-row is-total"><span>Total Charged</span><span>${money(p.totalCents)}</span></div>
+        <div class="preview-row" style="border-bottom:0;color:var(--muted);font-size:12px"><span>Platform App Fee (Expense)</span><span>${money(p.platformAppFeeCents)}</span></div>
+      `;
+
+      const envLines = [
+        `FEE_PLAN_MODE = "${liveFeeConfig.mode}"`,
+        `DELIVERY_ENABLED = "${liveFeeConfig.deliveryEnabled}"`,
+        `DELIVERY_MIN_ORDER_CENTS = "${liveFeeConfig.deliveryMinOrderCents}"`,
+        `DELIVERY_FEE_TYPE = "${liveFeeConfig.deliveryFeeType}"`,
+        liveFeeConfig.deliveryFeeType === 'flat'
+          ? `DELIVERY_FEE_FLAT_CENTS = "${liveFeeConfig.deliveryFeeFlatCents}"`
+          : `DELIVERY_FEE_RATE = "${liveFeeConfig.deliveryFeeRate}"\nDELIVERY_FEE_CAP_CENTS = "${liveFeeConfig.deliveryFeeCapCents}"`,
+        `PICKUP_FEE_FLAT_CENTS = "${liveFeeConfig.pickupFeeFlatCents}"`,
+        `ABSORB_PLATFORM_CARD_FEE_RATE = "${liveFeeConfig.absorbPlatformCardFeeRate}"`,
+        `SQUARE_USE_APP_FEE = "${liveFeeConfig.squareUseAppFee}"`,
+        `STATE_SALES_TAX_RATE = "${tc.stateSalesTaxRate}"`,
+        `LOCAL_HOSPITALITY_TAX_RATE = "${tc.localHospitalityTaxRate}"`,
+        `TAX_DELIVERY_FEE = "${tc.taxDeliveryFee}"`,
+        `TAX_ONLINE_SERVICE_FEE = "${tc.taxOnlineServiceFee}"`
+      ];
+      $('#adm-env-box').textContent = envLines.join('\n');
+    }
+
+    function normalizeOrderRow(ord) {
+      const sub = Math.max(0, Math.round(Number(ord.subtotalCents) || 0));
+      const promo = Math.max(0, Math.round(Number(ord.promoDiscountCents ?? ord.discountCents) || 0));
+      const isDel = String(ord.orderType || 'PICKUP').toUpperCase() === 'DELIVERY';
+      const delFee = isDel ? Math.max(0, Math.round(Number(ord.deliveryFeeCents) || 0)) : 0;
+      const tip = Math.max(0, Math.round(Number(ord.tipCents) || 0));
+
+      const calc = computeOrderPricing({
+        subtotalCents: sub,
+        promoDiscountCents: promo,
+        deliveryFeeCents: delFee,
+        tipCents: tip,
+        orderType: isDel ? 'DELIVERY' : 'PICKUP',
+        feeConfig: liveFeeConfig,
+        taxConfig: liveTaxConfig
+      });
+
+      const netFood = ord.discountedFoodCents !== undefined ? Number(ord.discountedFoodCents) : calc.discountedFoodCents;
+      const svcFee = ord.guestServiceFeeCents !== undefined
+        ? Number(ord.guestServiceFeeCents)
+        : (ord.serviceFeeCents !== undefined ? Number(ord.serviceFeeCents) : calc.guestServiceFeeCents);
+      const stateBase = ord.stateTaxableBaseCents !== undefined ? Number(ord.stateTaxableBaseCents) : calc.stateTaxableBaseCents;
+      const stateTax = ord.scStateTaxCents !== undefined ? Number(ord.scStateTaxCents) : calc.scStateTaxCents;
+      const hospTax = ord.localHospitalityTaxCents !== undefined ? Number(ord.localHospitalityTaxCents) : calc.localHospitalityTaxCents;
+      const totalTax = ord.taxCents !== undefined ? Number(ord.taxCents) : (stateTax + hospTax);
+      const totalCharged = ord.totalCents !== undefined ? Number(ord.totalCents) : calc.totalCents;
+      const appFee = ord.platformAppFeeCents !== undefined ? Number(ord.platformAppFeeCents) : calc.platformAppFeeCents;
+      const dt = new Date(ord.createdAt || Date.now());
+      const dateStr = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+
+      return {
+        dateStr,
+        orderId: ord.orderShortCode || ord.orderId || '',
+        fulfillment: isDel ? 'Delivery' : 'Pickup',
+        sub,
+        promo,
+        netFood,
+        delFee,
+        svcFee,
+        stateBase,
+        stateTax,
+        hospTax,
+        totalTax,
+        tip,
+        totalCharged,
+        appFee
+      };
+    }
+
+    const CSV_HEADERS = [
+      'Order Date',
+      'Order ID',
+      'Fulfillment',
+      'Food Subtotal',
+      'Promo Discount',
+      'Net Food Sales (Hospitality Base)',
+      'Delivery Fee Collected',
+      'Online Service Fee Collected',
+      'State Taxable Base',
+      'State Sales Tax (6% - SCDOR)',
+      'Local Hospitality Tax (2% - County/City)',
+      'Total Tax Collected',
+      'Voluntary Driver Tip (0% Untaxed)',
+      'Total Charged',
+      'Platform App Fee (Expense)'
+    ];
+
+    function fmtNum(cents) {
+      return (Math.round(Number(cents) || 0) / 100).toFixed(2);
+    }
+
+    function getFilteredRows() {
+      const m = Number($month.value);
+      const y = Number($year.value);
+      return loadOrders()
+        .filter((o) => {
+          const d = new Date(o.createdAt || 0);
+          return d.getMonth() === m && d.getFullYear() === y;
+        })
+        .map(normalizeOrderRow);
+    }
+
+    function renderExportPreview() {
+      const rows = getFilteredRows();
+      const label = `${MONTH_NAMES[Number($month.value)]} ${$year.value}`;
+      if (rows.length === 0) {
+        $('#exp-status').textContent = `No completed orders recorded in this browser for ${label}. CSV export will include headers and a zero TOTAL row.`;
+        $('#exp-preview-wrap').hidden = true;
+        return;
+      }
+      $('#exp-status').textContent = `${rows.length} order(s) found for ${label}.`;
+      const sum = (k) => rows.reduce((acc, r) => acc + r[k], 0);
+      $('#exp-preview-table').innerHTML = `
+        <thead>
+          <tr>${CSV_HEADERS.map((h) => `<th>${h}</th>`).join('')}</tr>
+        </thead>
+        <tbody>
+          ${rows.map((r) => `<tr>
+            <td>${r.dateStr}</td>
+            <td>${r.orderId}</td>
+            <td>${r.fulfillment}</td>
+            <td>$${fmtNum(r.sub)}</td>
+            <td>$${fmtNum(r.promo)}</td>
+            <td>$${fmtNum(r.netFood)}</td>
+            <td>$${fmtNum(r.delFee)}</td>
+            <td>$${fmtNum(r.svcFee)}</td>
+            <td>$${fmtNum(r.stateBase)}</td>
+            <td>$${fmtNum(r.stateTax)}</td>
+            <td>$${fmtNum(r.hospTax)}</td>
+            <td>$${fmtNum(r.totalTax)}</td>
+            <td>$${fmtNum(r.tip)}</td>
+            <td>$${fmtNum(r.totalCharged)}</td>
+            <td>$${fmtNum(r.appFee)}</td>
+          </tr>`).join('')}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>TOTAL</td>
+            <td></td>
+            <td>${rows.length} orders</td>
+            <td>$${fmtNum(sum('sub'))}</td>
+            <td>$${fmtNum(sum('promo'))}</td>
+            <td>$${fmtNum(sum('netFood'))}</td>
+            <td>$${fmtNum(sum('delFee'))}</td>
+            <td>$${fmtNum(sum('svcFee'))}</td>
+            <td>$${fmtNum(sum('stateBase'))}</td>
+            <td>$${fmtNum(sum('stateTax'))}</td>
+            <td>$${fmtNum(sum('hospTax'))}</td>
+            <td>$${fmtNum(sum('totalTax'))}</td>
+            <td>$${fmtNum(sum('tip'))}</td>
+            <td>$${fmtNum(sum('totalCharged'))}</td>
+            <td>$${fmtNum(sum('appFee'))}</td>
+          </tr>
+        </tfoot>
+      `;
+      $('#exp-preview-wrap').hidden = false;
+    }
+
+    function csvCell(v) {
+      const s = String(v ?? '');
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    $('#exp-csv-btn').addEventListener('click', () => {
+      const rows = getFilteredRows();
+      const sum = (k) => rows.reduce((acc, r) => acc + r[k], 0);
+      const lines = [CSV_HEADERS.map(csvCell).join(',')];
+      for (const r of rows) {
+        lines.push([
+          r.dateStr,
+          r.orderId,
+          r.fulfillment,
+          fmtNum(r.sub),
+          fmtNum(r.promo),
+          fmtNum(r.netFood),
+          fmtNum(r.delFee),
+          fmtNum(r.svcFee),
+          fmtNum(r.stateBase),
+          fmtNum(r.stateTax),
+          fmtNum(r.hospTax),
+          fmtNum(r.totalTax),
+          fmtNum(r.tip),
+          fmtNum(r.totalCharged),
+          fmtNum(r.appFee)
+        ].map(csvCell).join(','));
+      }
+      lines.push([
+        'TOTAL',
+        '',
+        `${rows.length} orders`,
+        fmtNum(sum('sub')),
+        fmtNum(sum('promo')),
+        fmtNum(sum('netFood')),
+        fmtNum(sum('delFee')),
+        fmtNum(sum('svcFee')),
+        fmtNum(sum('stateBase')),
+        fmtNum(sum('stateTax')),
+        fmtNum(sum('hospTax')),
+        fmtNum(sum('totalTax')),
+        fmtNum(sum('tip')),
+        fmtNum(sum('totalCharged')),
+        fmtNum(sum('appFee'))
+      ].map(csvCell).join(','));
+
+      const y = $year.value;
+      const m = String(Number($month.value) + 1).padStart(2, '0');
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `korean-bbq-sc-tax-${y}-${m}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    ['#adm-state-rate', '#adm-hosp-rate', '#adm-tax-del', '#adm-tax-svc'].forEach((sel) => {
+      $(sel).addEventListener('input', renderTaxPanel);
+      $(sel).addEventListener('change', renderTaxPanel);
+    });
+    $month.addEventListener('change', renderExportPreview);
+    $year.addEventListener('change', renderExportPreview);
+
+    $('#adm-copy-env').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('#adm-env-box').textContent);
+        $('#adm-copy-msg').textContent = 'Copied!';
+      } catch (e) {
+        $('#adm-copy-msg').textContent = 'Select & copy manually';
+      }
+      setTimeout(() => { $('#adm-copy-msg').textContent = ''; }, 2500);
+    });
+
+    async function init() {
+      try {
+        const res = await fetch(apiUrl('/api/square-config'), { cache: 'no-store' });
+        const cfg = await res.json();
+        if (cfg && cfg.feeConfig) liveFeeConfig = normalizeFeeConfig(cfg.feeConfig);
+        if (cfg && cfg.taxConfig) {
+          liveTaxConfig = normalizeTaxConfig(cfg.taxConfig);
+          $('#adm-state-rate').value = Number((liveTaxConfig.stateSalesTaxRate * 100).toFixed(3));
+          $('#adm-hosp-rate').value = Number((liveTaxConfig.localHospitalityTaxRate * 100).toFixed(3));
+          $('#adm-tax-del').checked = liveTaxConfig.taxDeliveryFee;
+          $('#adm-tax-svc').checked = liveTaxConfig.taxOnlineServiceFee;
+        }
+      } catch (e) {}
+      renderTaxPanel();
+      renderExportPreview();
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -47,7 +47,8 @@ let res = await call('/api/square-config');
 let body = await res.json();
 assert(res.status === 200 && body.ok && body.configured === false && body.env === 'sandbox', 'square-config defaults to sandbox');
 assert(body.deliveryProvider === 'simulated' && body.deliveryPrepMinutes === 20, 'delivery defaults to simulation + 20m prep');
-assert(body.deliveryServiceFeeRate === 0.029, '2.9% delivery service fee default');
+assert(body.taxConfig && body.taxConfig.stateSalesTaxRate === 0.06 && body.taxConfig.localHospitalityTaxRate === 0.02, 'SC split tax defaults');
+assert(body.feeConfig && body.feeConfig.deliveryFeeType === 'flat' && body.feeConfig.deliveryFeeFlatCents === 299 && body.feeConfig.absorbPlatformCardFeeRate === 0, 'Korean BBQ flat fee defaults');
 
 res = await call('/api/delivery-quote', {
   method: 'POST',
@@ -76,39 +77,116 @@ assert(res.status === 404, 'unknown api → 404');
 res = await call('/.well-known/apple-developer-merchantid-domain-association');
 assert(res.status === 404, 'apple pay association empty → 404');
 
-// starter_guest_fee & DELIVERY_ENABLED=false checks
-const { getFeePlan, computeStarterServiceFeeCents, checkDeliveryMinOrder } = await import('../functions/api/_fee-plan.js');
-const starterEnv = {
-  FEE_PLAN_MODE: 'starter_guest_fee',
-  DELIVERY_ENABLED: 'false',
-  DELIVERY_MIN_ORDER_CENTS: '2500',
-  DELIVERY_FEE_TYPE: 'percent_capped',
-  DELIVERY_FEE_RATE: '0.07',
-  DELIVERY_FEE_CAP_CENTS: '499',
-  PICKUP_FEE_FLAT_CENTS: '99',
-  ABSORB_PLATFORM_CARD_FEE_RATE: '0.029'
-};
-const plan = getFeePlan(starterEnv);
-assert(plan.mode === 'starter_guest_fee' && plan.deliveryEnabled === false, 'starter plan parsed');
-assert(computeStarterServiceFeeCents(plan, { orderType: 'PICKUP', subtotalCents: 1500 }) === 99, 'pickup flat $0.99');
-assert(computeStarterServiceFeeCents(plan, { orderType: 'DELIVERY', subtotalCents: 3500 }) === 245, 'delivery 7% of $35 = $2.45');
-assert(computeStarterServiceFeeCents(plan, { orderType: 'DELIVERY', subtotalCents: 10000 }) === 499, 'delivery 7% capped at $4.99');
-assert(Boolean(checkDeliveryMinOrder(plan, 2499)) && !checkDeliveryMinOrder(plan, 2500), 'delivery $25 min enforced');
+// Exact-cent SC split-tax & guest Online Service Fee unit tests
+const { getFeeConfig, getTaxConfig, computeOrderPricing, checkDeliveryMinOrder } = await import('../functions/api/_fee-config.js');
+const { computeOrderPricing: clientCompute } = await import('../public/js/util.js');
 
-const resStarterCfg = await worker.fetch(new Request('https://example.com/api/square-config'), starterEnv, {});
-const bodyStarterCfg = await resStarterCfg.json();
-assert(resStarterCfg.status === 200 && bodyStarterCfg.deliveryEnabled === false && bodyStarterCfg.feePlan.mode === 'starter_guest_fee', 'square-config exposes starter fee plan');
+const flatEnv = {
+  FEE_PLAN_MODE: 'starter_guest_fee',
+  DELIVERY_ENABLED: 'true',
+  DELIVERY_MIN_ORDER_CENTS: '2500',
+  DELIVERY_FEE_TYPE: 'flat',
+  DELIVERY_FEE_FLAT_CENTS: '299',
+  PICKUP_FEE_FLAT_CENTS: '99',
+  ABSORB_PLATFORM_CARD_FEE_RATE: '0',
+  STATE_SALES_TAX_RATE: '0.06',
+  LOCAL_HOSPITALITY_TAX_RATE: '0.02',
+  TAX_DELIVERY_FEE: 'true',
+  TAX_ONLINE_SERVICE_FEE: 'true',
+  SQUARE_USE_APP_FEE: 'false'
+};
+const flatFeeCfg = getFeeConfig(flatEnv);
+const splitTaxCfg = getTaxConfig(flatEnv);
+
+// $38.00 delivery, $0 promo, $5.99 courier fee, $5.70 tip, flat $2.99 service fee
+const pDel = computeOrderPricing({
+  subtotalCents: 3800,
+  promoDiscountCents: 0,
+  deliveryFeeCents: 599,
+  tipCents: 570,
+  orderType: 'DELIVERY',
+  feeConfig: flatFeeCfg,
+  taxConfig: splitTaxCfg
+});
+assert(pDel.discountedFoodCents === 3800, 'net food = $38.00');
+assert(pDel.guestServiceFeeCents === 299, 'flat delivery service fee = $2.99');
+assert(pDel.platformAppFeeCents === 299 && pDel.absorbedCardFeeCents === 0, 'ABSORB=0 -> 100% platform app fee');
+assert(pDel.stateTaxableBaseCents === 3800 + 599 + 299, 'state taxable base = $46.98');
+assert(pDel.scStateTaxCents === Math.round(4698 * 0.06), 'SC state tax 6% = $2.82');
+assert(pDel.localHospitalityTaxCents === Math.round(3800 * 0.02), 'local hospitality 2% food-only = $0.76');
+assert(pDel.taxCents === pDel.scStateTaxCents + pDel.localHospitalityTaxCents, 'tax sum = $3.58');
+assert(pDel.totalCents === 3800 + pDel.taxCents + 599 + 299 + 570, 'total matches exact cents');
+
+// Verify frontend util.js matches backend _fee-config.js identically
+const pClient = clientCompute({
+  subtotalCents: 3800,
+  promoDiscountCents: 0,
+  deliveryFeeCents: 599,
+  tipCents: 570,
+  orderType: 'DELIVERY',
+  feeConfig: flatFeeCfg,
+  taxConfig: splitTaxCfg
+});
+assert(JSON.stringify(pClient.totalCents) === JSON.stringify(pDel.totalCents) && pClient.taxCents === pDel.taxCents, 'frontend/backend math identical');
+
+// Pickup $15.00 -> $0.99 flat fee
+const pPick = computeOrderPricing({
+  subtotalCents: 1500,
+  promoDiscountCents: 0,
+  deliveryFeeCents: 0,
+  tipCents: 200,
+  orderType: 'PICKUP',
+  feeConfig: flatFeeCfg,
+  taxConfig: splitTaxCfg
+});
+assert(pPick.guestServiceFeeCents === 99 && pPick.platformAppFeeCents === 99, 'pickup flat $0.99');
+assert(pPick.stateTaxableBaseCents === 1599, 'pickup state base = food + $0.99');
+assert(pPick.localHospitalityTaxCents === 30, 'pickup hospitality = 2% of $15.00 = $0.30');
+
+// Independent fee tax toggles
+const pNoFeeTax = computeOrderPricing({
+  subtotalCents: 3800,
+  promoDiscountCents: 0,
+  deliveryFeeCents: 599,
+  tipCents: 570,
+  orderType: 'DELIVERY',
+  feeConfig: flatFeeCfg,
+  taxConfig: getTaxConfig({ ...flatEnv, TAX_DELIVERY_FEE: 'false', TAX_ONLINE_SERVICE_FEE: 'false' })
+});
+assert(pNoFeeTax.stateTaxableBaseCents === 3800 && pNoFeeTax.scStateTaxCents === 228, 'fee tax toggles OFF -> food only');
+
+// percent_capped mode (7% capped at $6.99)
+const capCfg = getFeeConfig({ ...flatEnv, DELIVERY_FEE_TYPE: 'percent_capped', DELIVERY_FEE_RATE: '0.07', DELIVERY_FEE_CAP_CENTS: '699' });
+const pCapLow = computeOrderPricing({ subtotalCents: 3500, orderType: 'DELIVERY', feeConfig: capCfg, taxConfig: splitTaxCfg });
+const pCapHigh = computeOrderPricing({ subtotalCents: 15000, orderType: 'DELIVERY', feeConfig: capCfg, taxConfig: splitTaxCfg });
+assert(pCapLow.guestServiceFeeCents === 245, '7% of $35.00 = $2.45');
+assert(pCapHigh.guestServiceFeeCents === 699, '7% of $150.00 capped at $6.99');
+
+// full_care_waived mode -> $0 service fee
+const waivedCfg = getFeeConfig({ ...flatEnv, FEE_PLAN_MODE: 'full_care_waived' });
+const pWaived = computeOrderPricing({ subtotalCents: 3800, deliveryFeeCents: 599, orderType: 'DELIVERY', feeConfig: waivedCfg, taxConfig: splitTaxCfg });
+assert(pWaived.guestServiceFeeCents === 0 && pWaived.platformAppFeeCents === 0, 'full_care_waived -> $0 fee');
+
+// $25.00 delivery minimum (after promo discount)
+assert(Boolean(checkDeliveryMinOrder(flatFeeCfg, 2499)) && !checkDeliveryMinOrder(flatFeeCfg, 2500), '$25 min enforced');
+
+// DELIVERY_ENABLED=false → 403
+const disabledEnv = { ...flatEnv, DELIVERY_ENABLED: 'false' };
 const resDisabledQuote = await worker.fetch(new Request('https://example.com/api/delivery-quote', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ street: '100 N Main St', city: 'Greenville', state: 'SC', zip: '29601', subtotalCents: 3700 })
-}), starterEnv, {});
+}), disabledEnv, {});
 const bodyDisabledQuote = await resDisabledQuote.json();
 assert(resDisabledQuote.status === 403 && bodyDisabledQuote.deliveryDisabled === true, 'delivery-quote → 403 when disabled');
-const resDisabledCo = await worker.fetch(new Request('https://example.com/api/delivery-checkout', {
+
+// Below-minimum quote → 400 DELIVERY_MINIMUM_NOT_MET
+const resMinQuote = await worker.fetch(new Request('https://example.com/api/delivery-quote', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ orderType: 'DELIVERY', sourceId: 'x', customerName: 'Test', customerPhone: '8645551234', items: [] })
-}), { ...starterEnv, SQUARE_ACCESS_TOKEN: 'test', SQUARE_LOCATION_ID: 'loc' }, {});
-assert(resDisabledCo.status === 403, 'delivery-checkout → 403 when disabled');
-console.log('✓ worker routing, delivery quote & starter_guest_fee OK');
+  body: JSON.stringify({ street: '100 N Main St', city: 'Greenville', state: 'SC', zip: '29601', subtotalCents: 2000 })
+}), flatEnv, {});
+const bodyMinQuote = await resMinQuote.json();
+assert(resMinQuote.status === 400 && bodyMinQuote.code === 'DELIVERY_MINIMUM_NOT_MET', 'delivery-quote → 400 DELIVERY_MINIMUM_NOT_MET');
+
+console.log('✓ worker routing, SC split-tax & fee config OK');

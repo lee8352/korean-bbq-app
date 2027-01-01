@@ -2199,3 +2199,147 @@ a:hover { text-decoration: underline; }
   padding: 13px 18px;
   font-size: 15px;
 }
+
+/* ── Split-Tax / Online Service Fee Popovers & $25 Min Banner ── */
+.fee-info-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fee-info-btn:hover .fee-info-glyph,
+.fee-info-btn:focus-visible .fee-info-glyph {
+  color: var(--ink);
+}
+.fee-info-glyph {
+  font-size: 13px;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.totals .tax-popover,
+.receipt-totals .tax-popover {
+  display: block;
+  margin: 2px 0 8px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.45;
+  box-shadow: var(--shadow-sm);
+}
+.totals .tax-popover[hidden],
+.receipt-totals .tax-popover[hidden] {
+  display: none !important;
+}
+.tax-popover-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.min-order-banner {
+  margin-top: 10px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--ink);
+  background: var(--gold-soft);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.min-order-banner strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+.min-order-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 9px;
+}
+.min-order-actions button {
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+}
+.min-order-actions button.is-primary {
+  background: var(--accent);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.fee-footnote {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.fee-footnote p {
+  margin: 0 0 4px;
+}
+.fee-footnote p:last-child {
+  margin-bottom: 0;
+}
+
+.dp-compare-grid {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+}
+.dp-compare-card {
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.dp-compare-card.is-highlight {
+  background: var(--gold-soft);
+}
+.dp-compare-card strong {
+  display: block;
+  font-size: 13.5px;
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+.dp-compare-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  padding: 3px 0;
+}
+.dp-compare-note {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+

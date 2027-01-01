@@ -1,16 +1,14 @@
 /**
  * GET /api/square-config
- * Returns ONLY public Square Web Payments SDK & delivery mode configuration
+ * Returns ONLY public Square Web Payments SDK, tax, fee & delivery configuration
  * (NEVER returns SQUARE_ACCESS_TOKEN, UBER_DIRECT_CLIENT_SECRET, or DOORDASH_SIGNING_SECRET).
  */
 
 import { isUberDirectConfigured, getDeliveryPrepMinutes } from './_uber-direct.js';
 import { isDoorDashEnabled, isDoorDashCredentialsPresent } from './_doordash-drive.js';
 import { isGooglePlacesConfigured } from './address-autocomplete.js';
-import { getDeliveryServiceFeeRate, hasConfiguredPromoCodes } from './_promo-codes.js';
-import { getFeePlan } from './_fee-plan.js';
-
-const DEFAULT_TAX_RATE = 0.08; // 8% Greenville, SC Prepared Food (6% SC Sales + 2% Hospitality)
+import { hasConfiguredPromoCodes } from './_promo-codes.js';
+import { getFeeConfig, getTaxConfig } from './_fee-config.js';
 
 export async function onRequestGet(context) {
   const env = context.env || {};
@@ -23,11 +21,11 @@ export async function onRequestGet(context) {
   const uberDirectConfigured = isUberDirectConfigured(env);
   const doorDashCredentialsPresent = isDoorDashCredentialsPresent(env);
   const doorDashEnabled = isDoorDashEnabled(env);
-  const feePlan = getFeePlan(env);
-  const deliveryEnabled = feePlan.deliveryEnabled;
+  const feeConfig = getFeeConfig(env);
+  const taxConfig = getTaxConfig(env);
+  const deliveryEnabled = feeConfig.deliveryEnabled;
   const deliveryConfigured = deliveryEnabled && (uberDirectConfigured || doorDashEnabled);
   const placesAutocompleteEnabled = isGooglePlacesConfigured(env);
-  const deliveryServiceFeeRate = getDeliveryServiceFeeRate(env);
   const deliveryPrepMinutes = getDeliveryPrepMinutes(env);
   const promoEnabled = hasConfiguredPromoCodes(env);
 
@@ -42,11 +40,6 @@ export async function onRequestGet(context) {
     deliveryProvider = 'doordash_drive';
   }
 
-  const parsedTax = Number(env.SQUARE_TAX_RATE);
-  const taxRate = Number.isFinite(parsedTax) && parsedTax >= 0 && parsedTax <= 0.25
-    ? parsedTax
-    : DEFAULT_TAX_RATE;
-
   const pausePickup = String(env.PAUSE_PICKUP || '').trim().toLowerCase() === 'true';
   const pauseDelivery = String(env.PAUSE_DELIVERY || '').trim().toLowerCase() === 'true';
   const pauseMessage = String(env.PAUSE_MESSAGE || '').trim().slice(0, 200);
@@ -57,12 +50,13 @@ export async function onRequestGet(context) {
     appId,
     locationId,
     env: squareEnv,
-    taxRate,
-    deliveryServiceFeeRate,
+    taxRate: taxConfig.combinedDisplayRate,
+    taxConfig,
+    feeConfig,
+    feePlan: feeConfig,
     deliveryPrepMinutes,
     promoEnabled,
     deliveryEnabled,
-    feePlan,
     deliveryConfigured,
     uberDirectConfigured,
     doorDashConfigured: doorDashCredentialsPresent,

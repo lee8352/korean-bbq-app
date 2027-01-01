@@ -19,8 +19,22 @@ import {
   persistDeliveryDetailsKeys,
   loadDeliveryDetailsKeys
 } from './cart.js';
-import { openCheckout, formatProviderName, openReceiptModal } from './checkout.js';
-import { esc, money } from './util.js';
+import {
+  openCheckout,
+  formatProviderName,
+  openReceiptModal,
+  openDirectPricingModal,
+  TAX_POPOVER_TEXT,
+  SERVICE_FEE_POPOVER_TEXT
+} from './checkout.js';
+import {
+  esc,
+  money,
+  computeOrderPricing,
+  normalizeFeeConfig,
+  normalizeTaxConfig,
+  formatOnlineServiceFeeLabel
+} from './util.js';
 
 const $app = document.getElementById('app');
 const $view = document.getElementById('view');
@@ -64,6 +78,8 @@ const state = {
   squareConfig: null,
   deferredInstallPrompt: null,
   promoCode: '',
+  trayTaxPopOpen: false,
+  trayFeePopOpen: false,
   openInfo: { open: false, text: '—' },
   fulfillment: {
     mode: 'PICKUP',
@@ -253,6 +269,14 @@ async function fetchTrayDeliveryQuote() {
   const f = state.fulfillment;
   if (state.squareConfig && state.squareConfig.deliveryEnabled === false) return;
   if (f.mode !== 'DELIVERY' || cart.lines.length === 0) return;
+  const fc = normalizeFeeConfig(state.squareConfig && (state.squareConfig.feeConfig || state.squareConfig.feePlan));
+  if (fc.deliveryMinOrderCents > 0 && cartSubtotalCents() < fc.deliveryMinOrderCents) {
+    f.quote = null;
+    f.quoteLoading = false;
+    f.quoteError = '';
+    refreshTrayPanels();
+    return;
+  }
   if (!isTrayAddressComplete()) {
     f.quote = null;
     f.quoteLoading = false;
@@ -809,8 +833,9 @@ function openDeliveryDetailsSheet() {
 function renderTrayFulfillmentHtml() {
   const f = state.fulfillment;
   const deliveryEnabled = !(state.squareConfig && state.squareConfig.deliveryEnabled === false);
-  const feePlan = (state.squareConfig && state.squareConfig.feePlan) || null;
-  const minOrderCents = (feePlan && Number(feePlan.deliveryMinOrderCents)) || 0;
+  const feeConfig = normalizeFeeConfig(state.squareConfig && (state.squareConfig.feeConfig || state.squareConfig.feePlan));
+  const minOrderCents = feeConfig.deliveryMinOrderCents;
+  const pickupFeeStr = money(feeConfig.pickupFeeFlatCents);
   const isDelivery = deliveryEnabled && f.mode === 'DELIVERY';
   const a = f.address;
 
@@ -831,7 +856,14 @@ function renderTrayFulfillmentHtml() {
     } else if (f.quoteError) {
       quoteHtml = `<div class="notice error">${esc(f.quoteError)}</div>`;
     } else if (minOrderCents > 0 && sub < minOrderCents) {
-      quoteHtml = `<div class="notice" style="margin-top:8px;font-size:12px">Delivery requires a ${money(minOrderCents)} minimum order. Add ${money(minOrderCents - sub)} more.</div>`;
+      quoteHtml = `<div class="min-order-banner">
+        <strong>Add ${money(minOrderCents - sub)} more for delivery</strong>
+        <span>${money(minOrderCents)} minimum for delivery orders. Courier quotes resume once reached.</span>
+        <div class="min-order-actions">
+          <button type="button" class="is-primary" data-add-sides-drinks>+ Add Sides &amp; Drinks</button>
+          <button type="button" data-switch-pickup>Switch to Pickup (${esc(pickupFeeStr)})</button>
+        </div>
+      </div>`;
     }
 
     bodyHtml = `<div class="dd-summary-card" data-open-delivery-details role="button" tabindex="0" aria-label="Edit delivery details">
@@ -856,11 +888,10 @@ function renderTrayFulfillmentHtml() {
 }
 
 function renderTrayBody({ compact = false } = {}) {
-  const taxRate = state.squareConfig && Number.isFinite(state.squareConfig.taxRate) ? state.squareConfig.taxRate : 0.08;
   const deliveryEnabled = !(state.squareConfig && state.squareConfig.deliveryEnabled === false);
-  const feePlan = (state.squareConfig && state.squareConfig.feePlan) || null;
-  const isStarterPlan = Boolean(feePlan && feePlan.mode === 'starter_guest_fee');
-  const minOrderCents = (feePlan && Number(feePlan.deliveryMinOrderCents)) || 0;
+  const feeConfig = normalizeFeeConfig(state.squareConfig && (state.squareConfig.feeConfig || state.squareConfig.feePlan));
+  const taxConfig = normalizeTaxConfig(state.squareConfig && state.squareConfig.taxConfig);
+  const minOrderCents = feeConfig.deliveryMinOrderCents;
   const count = cartCount();
 
   if (cart.lines.length === 0) {
@@ -877,11 +908,16 @@ function renderTrayBody({ compact = false } = {}) {
   const f = state.fulfillment;
   const isDelivery = deliveryEnabled && f.mode === 'DELIVERY';
   const sub = cartSubtotalCents();
-  const tax = Math.round(sub * taxRate);
-  const pickupSvcFee = (!isDelivery && isStarterPlan)
-    ? Math.max(0, Math.round(Number(feePlan.pickupFeeFlatCents) || 0))
-    : 0;
-  const estTotal = sub + tax + pickupSvcFee;
+  const pricing = computeOrderPricing({
+    subtotalCents: sub,
+    promoDiscountCents: 0,
+    deliveryFeeCents: 0,
+    tipCents: 0,
+    orderType: isDelivery ? 'DELIVERY' : 'PICKUP',
+    feeConfig,
+    taxConfig
+  });
+  const serviceFeeLabel = formatOnlineServiceFeeLabel(feeConfig, isDelivery);
   const belowMin = isDelivery && minOrderCents > 0 && sub < minOrderCents;
   const blocked = isDelivery && (belowMin || !f.quote || f.quoteLoading);
   const btnLabel = blocked
@@ -889,6 +925,7 @@ function renderTrayBody({ compact = false } = {}) {
       ? `Min. ${money(minOrderCents)} for Delivery`
       : (f.quoteLoading ? 'Loading Checkout…' : 'Enter Delivery Address'))
     : 'Checkout';
+  const popPrefix = compact ? 'dt' : 'mt';
 
   const lines = cart.lines.map((l) => `<div class="cart-line">
       <div class="grow">
@@ -916,10 +953,27 @@ function renderTrayBody({ compact = false } = {}) {
 
     <div class="totals">
       <div><span>Subtotal</span><span>${money(sub)}</span></div>
-      <div><span>Tax</span><span>${money(tax)}</span></div>
-      ${pickupSvcFee > 0 ? `<div><span>Service fee</span><span>${money(pickupSvcFee)}</span></div>` : ''}
+      <div>
+        <button type="button" class="fee-info-btn" data-tray-toggle-pop="tax" aria-expanded="${state.trayTaxPopOpen}" aria-controls="${popPrefix}-tax-pop">
+          <span>Tax</span><span class="fee-info-glyph" aria-hidden="true">ⓘ</span>
+        </button>
+        <span>${money(pricing.taxCents)}</span>
+      </div>
+      <div id="${popPrefix}-tax-pop" class="tax-popover" ${state.trayTaxPopOpen ? '' : 'hidden'}>${esc(TAX_POPOVER_TEXT)}</div>
+      ${pricing.guestServiceFeeCents > 0 ? `
+        <div>
+          <button type="button" class="fee-info-btn" data-tray-toggle-pop="fee" aria-expanded="${state.trayFeePopOpen}" aria-controls="${popPrefix}-fee-pop">
+            <span>${esc(serviceFeeLabel)}</span><span class="fee-info-glyph" aria-hidden="true">ⓘ</span>
+          </button>
+          <span>${money(pricing.guestServiceFeeCents)}</span>
+        </div>
+        <div id="${popPrefix}-fee-pop" class="tax-popover" ${state.trayFeePopOpen ? '' : 'hidden'}>
+          ${esc(SERVICE_FEE_POPOVER_TEXT)}
+          <button type="button" class="tax-popover-link" data-tray-direct-pricing>How we compare ⓘ</button>
+        </div>
+      ` : ''}
       ${isDelivery ? '<div><span>Delivery fee</span><span style="color:var(--muted);font-size:12.5px">Shown at checkout</span></div>' : ''}
-      <div class="grand"><span>${isDelivery ? 'Est. Subtotal + Tax' : 'Total'}</span><span>${money(estTotal)}</span></div>
+      <div class="grand"><span>${isDelivery ? 'Est. Total (before delivery)' : 'Total'}</span><span>${money(pricing.totalCents)}</span></div>
     </div>
 
     <button type="button" class="btn btn-primary btn-block" data-checkout ${blocked ? 'disabled' : ''}>
@@ -1722,6 +1776,31 @@ function handleActionClick(e) {
     return;
   }
 
+  const trayPopBtn = t.closest('[data-tray-toggle-pop]');
+  if (trayPopBtn) {
+    const which = trayPopBtn.dataset.trayTogglePop;
+    if (which === 'tax') state.trayTaxPopOpen = !state.trayTaxPopOpen;
+    else if (which === 'fee') state.trayFeePopOpen = !state.trayFeePopOpen;
+    refreshTrayPanels();
+    return;
+  }
+
+  if (t.closest('[data-tray-direct-pricing]')) {
+    const fc = normalizeFeeConfig(state.squareConfig && (state.squareConfig.feeConfig || state.squareConfig.feePlan));
+    openDirectPricingModal($sheetRoot, { feeConfig: fc, deliveryEnabled: fc.deliveryEnabled });
+    return;
+  }
+
+  if (t.closest('[data-add-sides-drinks]')) {
+    return go('menu', { category: 'SIDE' });
+  }
+
+  if (t.closest('[data-switch-pickup]')) {
+    state.fulfillment.mode = 'PICKUP';
+    refreshTrayPanels();
+    return;
+  }
+
   const goBtn = t.closest('[data-go]');
   if (goBtn) return go(goBtn.dataset.go, { category: goBtn.dataset.jumpCat || '' });
 
@@ -1737,7 +1816,8 @@ function handleActionClick(e) {
   if (receiptBtn) {
     const orders = loadOrders();
     const ord = orders[Number(receiptBtn.dataset.viewReceipt)];
-    if (ord) openReceiptModal($sheetRoot, ord);
+    const fc = normalizeFeeConfig(state.squareConfig && (state.squareConfig.feeConfig || state.squareConfig.feePlan));
+    if (ord) openReceiptModal($sheetRoot, ord, { feeConfig: fc });
   }
 }
 

@@ -26,7 +26,7 @@ import {
   isDoorDashEnabled,
   createDoorDashDriveQuote
 } from './_doordash-drive.js';
-import { getFeePlan, checkDeliveryMinOrder } from './_fee-plan.js';
+import { getFeeConfig, checkDeliveryMinOrder } from './_fee-config.js';
 
 function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -40,7 +40,7 @@ function jsonResponse(body, status = 200) {
 
 export async function onRequestPost(context) {
   const env = context.env || {};
-  const feePlan = getFeePlan(env);
+  const feePlan = getFeeConfig(env);
 
   if (!feePlan.deliveryEnabled) {
     return jsonResponse({
@@ -60,7 +60,12 @@ export async function onRequestPost(context) {
   if (body.subtotalCents !== undefined && body.subtotalCents !== null) {
     const minErr = checkDeliveryMinOrder(feePlan, body.subtotalCents);
     if (minErr) {
-      return jsonResponse({ ok: false, belowMinimum: true, error: minErr }, 400);
+      return jsonResponse({
+        ok: false,
+        code: 'DELIVERY_MINIMUM_NOT_MET',
+        belowMinimum: true,
+        error: minErr
+      }, 400);
     }
   }
 
