@@ -13,7 +13,7 @@ export const DEFAULT_FEE_CONFIG = {
   mode: 'starter_guest_fee',
   deliveryEnabled: true,
   deliveryMinOrderCents: 2500,
-  deliveryFeeType: 'flat',
+  deliveryFeeType: 'percent_capped',
   deliveryFeeFlatCents: 299,
   deliveryFeeRate: 0.07,
   deliveryFeeCapCents: 699,
@@ -44,9 +44,9 @@ export function normalizeFeeConfig(cfg) {
   const mode = String(c.mode || DEFAULT_FEE_CONFIG.mode).toLowerCase() === 'full_care_waived'
     ? 'full_care_waived'
     : 'starter_guest_fee';
-  const deliveryFeeType = String(c.deliveryFeeType || DEFAULT_FEE_CONFIG.deliveryFeeType).toLowerCase() === 'percent_capped'
-    ? 'percent_capped'
-    : 'flat';
+  const deliveryFeeType = String(c.deliveryFeeType || DEFAULT_FEE_CONFIG.deliveryFeeType).toLowerCase() === 'flat'
+    ? 'flat'
+    : 'percent_capped';
   const nonNegInt = (v, fb) => {
     if (v === undefined || v === null || v === '') return fb;
     const n = Math.round(Number(v));

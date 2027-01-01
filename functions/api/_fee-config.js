@@ -6,8 +6,8 @@
  * - FEE_PLAN_MODE = "starter_guest_fee" ("starter_guest_fee" | "full_care_waived")
  * - DELIVERY_ENABLED = "true"
  * - DELIVERY_MIN_ORDER_CENTS = "2500" ($25.00 after promo discount)
- * - DELIVERY_FEE_TYPE = "flat" ("flat" | "percent_capped")
- * - DELIVERY_FEE_FLAT_CENTS = "299" ($2.99 flat delivery online service fee)
+ * - DELIVERY_FEE_TYPE = "percent_capped" ("flat" | "percent_capped")
+ * - DELIVERY_FEE_FLAT_CENTS = "299" (used when DELIVERY_FEE_TYPE="flat")
  * - DELIVERY_FEE_RATE = "0.07" (used when DELIVERY_FEE_TYPE="percent_capped")
  * - DELIVERY_FEE_CAP_CENTS = "699" ($6.99 cap when DELIVERY_FEE_TYPE="percent_capped")
  * - PICKUP_FEE_FLAT_CENTS = "99" ($0.99 flat pickup online service fee)
@@ -62,8 +62,8 @@ export function getFeeConfig(env) {
   const e = env || {};
   const modeRaw = String(e.FEE_PLAN_MODE || 'starter_guest_fee').trim().toLowerCase();
   const mode = modeRaw === 'full_care_waived' ? 'full_care_waived' : 'starter_guest_fee';
-  const feeTypeRaw = String(e.DELIVERY_FEE_TYPE || 'flat').trim().toLowerCase();
-  const deliveryFeeType = feeTypeRaw === 'percent_capped' ? 'percent_capped' : 'flat';
+  const feeTypeRaw = String(e.DELIVERY_FEE_TYPE || 'percent_capped').trim().toLowerCase();
+  const deliveryFeeType = feeTypeRaw === 'flat' ? 'flat' : 'percent_capped';
 
   return {
     mode,

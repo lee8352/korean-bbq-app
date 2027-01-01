@@ -908,10 +908,12 @@ function renderTrayBody({ compact = false } = {}) {
   const f = state.fulfillment;
   const isDelivery = deliveryEnabled && f.mode === 'DELIVERY';
   const sub = cartSubtotalCents();
+  const hasQuote = Boolean(isDelivery && f.quote && Number.isFinite(Number(f.quote.feeCents)));
+  const quotedDeliveryFeeCents = hasQuote ? Math.max(0, Math.round(Number(f.quote.feeCents))) : 0;
   const pricing = computeOrderPricing({
     subtotalCents: sub,
     promoDiscountCents: 0,
-    deliveryFeeCents: 0,
+    deliveryFeeCents: quotedDeliveryFeeCents,
     tipCents: 0,
     orderType: isDelivery ? 'DELIVERY' : 'PICKUP',
     feeConfig,
@@ -926,6 +928,13 @@ function renderTrayBody({ compact = false } = {}) {
       : (f.quoteLoading ? 'Loading Checkout…' : 'Enter Delivery Address'))
     : 'Checkout';
   const popPrefix = compact ? 'dt' : 'mt';
+  const delFeeDisplay = hasQuote
+    ? money(quotedDeliveryFeeCents)
+    : (belowMin
+      ? `<span style="color:var(--muted);font-size:12.5px">Min. ${money(minOrderCents)}</span>`
+      : (f.quoteLoading
+        ? '<span style="color:var(--muted);font-size:12.5px">Calculating…</span>'
+        : '<span style="color:var(--muted);font-size:12.5px">Enter address</span>'));
 
   const lines = cart.lines.map((l) => `<div class="cart-line">
       <div class="grow">
@@ -972,8 +981,8 @@ function renderTrayBody({ compact = false } = {}) {
           <button type="button" class="tax-popover-link" data-tray-direct-pricing>How we compare ⓘ</button>
         </div>
       ` : ''}
-      ${isDelivery ? '<div><span>Delivery fee</span><span style="color:var(--muted);font-size:12.5px">Shown at checkout</span></div>' : ''}
-      <div class="grand"><span>${isDelivery ? 'Est. Total (before delivery)' : 'Total'}</span><span>${money(pricing.totalCents)}</span></div>
+      ${isDelivery ? `<div><span>Delivery fee</span><span>${delFeeDisplay}</span></div>` : ''}
+      <div class="grand"><span>${isDelivery && !hasQuote ? 'Est. Total (before delivery)' : 'Total'}</span><span>${money(pricing.totalCents)}</span></div>
     </div>
 
     <button type="button" class="btn btn-primary btn-block" data-checkout ${blocked ? 'disabled' : ''}>

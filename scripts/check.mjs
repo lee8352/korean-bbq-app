@@ -48,7 +48,7 @@ let body = await res.json();
 assert(res.status === 200 && body.ok && body.configured === false && body.env === 'sandbox', 'square-config defaults to sandbox');
 assert(body.deliveryProvider === 'simulated' && body.deliveryPrepMinutes === 20, 'delivery defaults to simulation + 20m prep');
 assert(body.taxConfig && body.taxConfig.stateSalesTaxRate === 0.06 && body.taxConfig.localHospitalityTaxRate === 0.02, 'SC split tax defaults');
-assert(body.feeConfig && body.feeConfig.deliveryFeeType === 'flat' && body.feeConfig.deliveryFeeFlatCents === 299 && body.feeConfig.absorbPlatformCardFeeRate === 0, 'Korean BBQ flat fee defaults');
+assert(body.feeConfig && body.feeConfig.deliveryFeeType === 'percent_capped' && body.feeConfig.deliveryFeeCapCents === 699 && body.feeConfig.absorbPlatformCardFeeRate === 0, 'Korean BBQ percent_capped ($6.99) defaults');
 
 res = await call('/api/delivery-quote', {
   method: 'POST',
